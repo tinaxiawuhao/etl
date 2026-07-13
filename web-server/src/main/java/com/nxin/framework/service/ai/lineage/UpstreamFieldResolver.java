@@ -17,19 +17,20 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 上游字段溯源解析器：从画布上游节点追溯字段注释。
+ * 上游字段注释溯源解析器：从画布上游节点追溯字段注释（comment）。
+ *
+ * 字段名由 Kettle API（StepFieldPreviewService）提供，本类只负责沿重命名链路回溯到 SQL 列注释。
+ * 不再做字段名推导（避免逆向工程 Kettle getFields() 语义）。
  *
  * DAG 保证拓扑无环，但仍用 visited set 防御脏画布/自引用/重复 incoming 等异常结构。
  * maxNodes=50 作为性能保护，覆盖 95% 真实场景，超出则优雅降级（返回部分结果）。
  *
- * 按上游组件 componentType 分派四类策略：
+ * 按上游组件 componentType 分派三类 comment 追溯策略：
  * 1. TableInputMeta → 调 SqlColumnSourceResolver 解析 SQL 反溯源 basic_field_metadata（HIGH/METADATA）
- * 2. 重命名型（SelectValues/SetValueField/ReplaceString/StringCut/ValueMapper/JavaScript(rename=N)）→
+ * 2. 重命名型（SelectValues/SetValueField/ReplaceString/StringCut/ValueMapper/JavaScript）→
  *    解析 form 内 source→target 映射，递归向上找 source 的 comment 挂到 target（HIGH/继承）
  * 3. pass-through（FilterRows/SwitchCase/SortRows/UniqueRows 等）→ 递归向上找（继承上游 comment）
- * 4. 新建字段型（Constant/Calculator/DataGrid/RowGenerator/RandomValue/GetVariable 等）→
- *    读 form 字段名，无 comment（LOW/NONE）
- * 5. 文件输入型（CsvInput/ExcelInput/JsonInput）→ 读 form 字段名，无 comment（LOW/NONE）
+ * 其他组件（新建字段型/文件输入型/未知组件）→ pass-through 兜底（递归上游，无 SQL 源则返回空）
  */
 @Service
 public class UpstreamFieldResolver {
@@ -56,18 +57,6 @@ public class UpstreamFieldResolver {
             "StringCutMeta", "ValueMapperMeta", "JavaScriptMeta"
     );
 
-    /** 新建字段型组件：form 内有字段名声明，但无 comment 可追溯。 */
-    private static final Set<String> GENERATED_FIELD_COMPONENTS = Set.of(
-            "ConstantMeta", "CalculatorMeta", "DataGridMeta", "RowGeneratorMeta",
-            "RandomValueMeta", "GetVariableMeta", "ConcatFieldsMeta",
-            "SplitFieldToRowsMeta", "FieldSplitterMeta"
-    );
-
-    /** 文件输入型组件：字段来自文件，无 comment 概念。 */
-    private static final Set<String> FILE_INPUT_COMPONENTS = Set.of(
-            "CsvInputMeta", "ExcelInputMeta", "JsonInputMeta", "ParGzipCsvInputMeta"
-    );
-
     @Autowired
     private CanvasSnapshotService canvasSnapshotService;
     @Autowired
@@ -82,8 +71,8 @@ public class UpstreamFieldResolver {
      * @return 富字段列表；解析失败或超限时返回部分结果
      */
     public List<EnrichedField> resolve(AiChatDtos.Chat request,
-                                         List<String> upstreamNodeIds,
-                                         Long fallbackDatasourceId) {
+                                       List<String> upstreamNodeIds,
+                                       Long fallbackDatasourceId) {
         if (upstreamNodeIds == null || upstreamNodeIds.isEmpty() || request == null) {
             return List.of();
         }
@@ -197,13 +186,7 @@ public class UpstreamFieldResolver {
         if (RENAME_COMPONENTS.contains(componentType)) {
             return resolveFromRename(componentType, form, upstreamIds, ctx);
         }
-        if (GENERATED_FIELD_COMPONENTS.contains(componentType)) {
-            return resolveFromGeneratedFields(componentType, form);
-        }
-        if (FILE_INPUT_COMPONENTS.contains(componentType)) {
-            return resolveFromFileInput(form);
-        }
-        // 未知组件：尝试 pass-through 兜底（递归上游）
+        // 其他组件（新建字段型/文件输入型/未知组件）：pass-through 兜底（递归上游）
         return resolveFromPassthrough(upstreamIds, ctx);
     }
 
@@ -243,9 +226,9 @@ public class UpstreamFieldResolver {
     // ---------- 策略 3: 重命名型（解析 source→target 映射，递归追溯 source）----------
 
     private List<EnrichedField> resolveFromRename(String componentType,
-                                                    Map<String, Object> form,
-                                                    List<String> upstreamIds,
-                                                    ResolveContext ctx) {
+                                                  Map<String, Object> form,
+                                                  List<String> upstreamIds,
+                                                  ResolveContext ctx) {
         Map<String, String> targetToSource = collectRenameMapping(componentType, form);
         if (targetToSource.isEmpty()) {
             // 无重命名映射 → 当作 pass-through 处理
@@ -338,7 +321,9 @@ public class UpstreamFieldResolver {
                 }
             }
             case "JavaScriptMeta" -> {
-                // parameters[].field/name/rename：rename=N 时输出=field（透传）；rename=Y 时输出=name 但可追溯 field
+                // parameters[].field/name/rename
+                // Kettle 语义：rename=Y(replace=true) 替换已有字段；rename=N/null(replace=false) 新建字段
+                // 无论 replace 与否，只要 name 非空，输出字段名就是 name
                 Object paramsRaw = form.get("parameters");
                 if (paramsRaw instanceof List<?> params) {
                     for (Object item : params) {
@@ -346,8 +331,7 @@ public class UpstreamFieldResolver {
                         String field = textOrEmpty(row.get("field"));
                         if (field.isBlank()) continue;
                         String name = textOrEmpty(row.get("name"));
-                        String rename = textOrEmpty(row.get("rename"));
-                        if ("Y".equalsIgnoreCase(rename) && !name.isBlank()) {
+                        if (!name.isBlank()) {
                             mapping.put(name, field);
                         } else {
                             mapping.put(field, field);
@@ -360,81 +344,6 @@ public class UpstreamFieldResolver {
             }
         }
         return mapping;
-    }
-
-    // ---------- 策略 4: 新建字段型（读 form 字段名，无 comment）----------
-
-    private List<EnrichedField> resolveFromGeneratedFields(String componentType, Map<String, Object> form) {
-        List<String> fieldNames = collectGeneratedFieldNames(componentType, form);
-        List<EnrichedField> result = new ArrayList<>();
-        for (String name : fieldNames) {
-            result.add(EnrichedField.unknown(name, name, "GENERATED"));
-        }
-        return result;
-    }
-
-    @SuppressWarnings("unchecked")
-    private List<String> collectGeneratedFieldNames(String componentType, Map<String, Object> form) {
-        List<String> names = new ArrayList<>();
-        switch (componentType) {
-            case "ConstantMeta", "DataGridMeta", "RowGeneratorMeta", "RandomValueMeta",
-                 "GetVariableMeta", "FieldSplitterMeta" -> {
-                Object paramsRaw = form.get("parameters");
-                if (paramsRaw instanceof List<?> params) {
-                    for (Object item : params) {
-                        if (item instanceof Map<?, ?> row) {
-                            String name = textOrEmpty(row.get("field"));
-                            if (!name.isBlank()) names.add(name);
-                        }
-                    }
-                }
-            }
-            case "CalculatorMeta" -> {
-                Object calcsRaw = form.get("calculations");
-                if (calcsRaw instanceof List<?> calcs) {
-                    for (Object item : calcs) {
-                        if (item instanceof Map<?, ?> row) {
-                            String name = textOrEmpty(row.get("fieldName"));
-                            if (!name.isBlank()) names.add(name);
-                        }
-                    }
-                }
-            }
-            case "ConcatFieldsMeta" -> {
-                String target = textOrEmpty(form.get("target"));
-                if (!target.isBlank()) names.add(target);
-            }
-            case "SplitFieldToRowsMeta" -> {
-                String target = textOrEmpty(form.get("target"));
-                if (!target.isBlank()) names.add(target);
-                String lineName = textOrEmpty(form.get("lineName"));
-                if (!lineName.isBlank()) names.add(lineName);
-            }
-            default -> {
-                // 未知组件：返回空
-            }
-        }
-        return names;
-    }
-
-    // ---------- 策略 5: 文件输入型（读 form 字段名，无 comment）----------
-
-    @SuppressWarnings("unchecked")
-    private List<EnrichedField> resolveFromFileInput(Map<String, Object> form) {
-        Object paramsRaw = form.get("parameters");
-        if (!(paramsRaw instanceof List<?> params)) {
-            return List.of();
-        }
-        List<EnrichedField> result = new ArrayList<>();
-        for (Object item : params) {
-            if (item instanceof Map<?, ?> row) {
-                String name = textOrEmpty(row.get("field"));
-                if (!name.isBlank()) {
-                    result.add(EnrichedField.unknown(name, name, "FILE"));
-                }
-            }
-        }
-        return result;
     }
 
     // ---------- 工具方法 ----------

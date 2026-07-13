@@ -8,7 +8,7 @@
 
 import type { StepNode } from '../../types';
 
-import { ref, toRef, watch } from 'vue';
+import { ref, toRef } from 'vue';
 
 import {
   ElButton,
@@ -75,18 +75,6 @@ const { sourceFields } = useSourceFields(toRef(props, 'previousSteps'));
 
 const { values: categories } = useKettleOptions('value-meta.types');
 const renames = ['Y', 'N'];
-
-watch(
-  () => form.parameters.map((row) => row.name),
-  (names) => {
-    names.forEach((name, index) => {
-      if (name && name.trim()) {
-        form.parameters[index].rename = 'Y';
-      }
-    });
-  },
-  { deep: true },
-);
 
 const constants: TreeNode[] = [
   { label: 'SKIP_TRANSFORMATION' },

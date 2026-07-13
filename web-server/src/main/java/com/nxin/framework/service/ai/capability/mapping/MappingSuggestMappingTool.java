@@ -4,7 +4,9 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.nxin.framework.dto.ai.FormSuggestionResult;
 import com.nxin.framework.entity.basic.FieldMetadata;
 import com.nxin.framework.entity.basic.TableMetadata;
+import com.nxin.framework.entity.kettle.Shell;
 import com.nxin.framework.enums.Constant;
+import com.nxin.framework.kettle.StepFields;
 import com.nxin.framework.mapper.basic.FieldMetadataMapper;
 import com.nxin.framework.mapper.basic.TableMetadataMapper;
 import com.nxin.framework.service.ai.NodeRuntimeFactResolver;
@@ -17,6 +19,9 @@ import com.nxin.framework.service.ai.capability.AiToolResult;
 import com.nxin.framework.service.ai.capability.RuntimeFactBindings;
 import com.nxin.framework.service.ai.lineage.SqlColumnSourceResolver.EnrichedField;
 import com.nxin.framework.service.ai.lineage.UpstreamFieldResolver;
+import com.nxin.framework.service.kettle.ShellService;
+import com.nxin.framework.service.kettle.StepFieldPreviewService;
+import com.nxin.framework.utils.ZipUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -70,6 +75,10 @@ public class MappingSuggestMappingTool implements AiCapabilityTool {
     private FieldMappingMatcher fieldMappingMatcher;
     @Autowired(required = false)
     private FieldMappingLlmFallback llmFallback;
+    @Autowired(required = false)
+    private ShellService shellService;
+    @Autowired(required = false)
+    private StepFieldPreviewService stepFieldPreviewService;
 
     @Override
     public AiToolDefinition definition() {
@@ -250,20 +259,18 @@ public class MappingSuggestMappingTool implements AiCapabilityTool {
     }
 
     /**
-     * 获取源字段：合并 lineageState.availableFields（保证字段完整性）与 UpstreamFieldResolver 追溯结果（带 comment）。
+     * 获取源字段：用 Kettle API 拿权威字段名，再用 UpstreamFieldResolver 补 comment。
      *
      * 策略：
-     * 1. 从 lineageState.availableFields 读取字段名清单（覆盖所有透传/新建字段，无 comment）
-     * 2. 调 UpstreamFieldResolver 从画布上游追溯 comment（按 componentType 分派策略，可能返回部分结果）
-     * 3. 合并：以 lineageState 字段为基准，能追溯到 comment 的覆盖到对应字段；没追溯到的保留为 LOW confidence
-     *
-     * 这样即使 UpstreamFieldResolver 超限降级或上游组件无 comment，lineageState 也能补齐字段名，
-     * 匹配算法仍能走 name 子串/同义词策略。
+     * 1. 通过 StepFieldPreviewService（Kettle API）获取上游节点真实输出字段名（authoritative）
+     * 2. 调 UpstreamFieldResolver 从画布上游追溯 comment（沿重命名链路回溯到 SQL 列注释）
+     * 3. 合并：以 Kettle API 字段为基准，能追溯到 comment 的覆盖到对应字段
+     * 4. Kettle API 不可用时降级到 lineageState.availableFields 兜底字段名
      */
     @SuppressWarnings("unchecked")
     private List<EnrichedField> resolveSourceFields(AiToolContext context, Long datasourceId) {
         Map<String, Object> nodeContext = context.nodeContext();
-        // 1. 从 lineageState 拿字段名清单（可能是富结构 List<Map> 或旧格式 List<String>）
+        // 1. 解析 upstreamNodeIds + lineageState 兜底字段名
         List<EnrichedField> lineageFields = new ArrayList<>();
         List<String> upstreamNodeIds = List.of();
         if (nodeContext != null) {
@@ -276,16 +283,13 @@ public class MappingSuggestMappingTool implements AiCapabilityTool {
                 } else {
                     lineageFields.addAll(parsePlainFields(availableFieldsRaw));
                 }
-                // lineageState 内可能携带 upstreamNodeIds（由 FlowPlanConfigTaskService 注入）
                 if (upstreamNodeIds.isEmpty()) {
                     upstreamNodeIds = parseStringList(lineageState.get("upstreamNodeIds"));
                 }
             }
-            // 兼容 nodeContext 顶层直接声明 upstreamNodeIds 的情况
             if (upstreamNodeIds.isEmpty()) {
                 upstreamNodeIds = parseStringList(nodeContext.get("upstreamNodeIds"));
             }
-            // 兜底：从画布快照拓扑推导上游节点 ID（用户手动搭建画布、未走 AI 流程编排时）
             if (upstreamNodeIds.isEmpty() && context.request() != null) {
                 String nodeId = textOrEmpty(nodeContext.get("nodeId"));
                 if (!nodeId.isBlank()) {
@@ -294,7 +298,9 @@ public class MappingSuggestMappingTool implements AiCapabilityTool {
                 }
             }
         }
-        // 2. 调 UpstreamFieldResolver 追溯 comment
+        // 2. Kettle API 获取权威字段名（替代 lineageState 字段名推导）
+        List<EnrichedField> kettleFields = resolveSourceFieldsViaKettleApi(context, upstreamNodeIds);
+        // 3. UpstreamFieldResolver 追溯 comment
         List<EnrichedField> resolvedFields = List.of();
         if (!upstreamNodeIds.isEmpty() && context.request() != null) {
             try {
@@ -305,9 +311,9 @@ public class MappingSuggestMappingTool implements AiCapabilityTool {
                         context.request().getRequestId(), error);
             }
         }
-        // 3. 合并：lineageState 已是富结构且 confidence >= 追溯结果时优先保留；
-        //    否则用追溯结果覆盖 comment/confidence/commentSource
-        if (lineageFields.isEmpty()) {
+        // 4. 合并：优先 Kettle API 字段名，Kettle API 为空时降级到 lineageState
+        List<EnrichedField> baseFields = kettleFields.isEmpty() ? lineageFields : kettleFields;
+        if (baseFields.isEmpty()) {
             return resolvedFields;
         }
         Map<String, EnrichedField> resolvedByName = new LinkedHashMap<>();
@@ -315,15 +321,90 @@ public class MappingSuggestMappingTool implements AiCapabilityTool {
             resolvedByName.put(normalize(field.name()), field);
         }
         List<EnrichedField> merged = new ArrayList<>();
-        for (EnrichedField lineageField : lineageFields) {
-            EnrichedField resolved = resolvedByName.get(normalize(lineageField.name()));
-            if (resolved != null && hasBetterComment(resolved, lineageField)) {
+        for (EnrichedField baseField : baseFields) {
+            EnrichedField resolved = resolvedByName.get(normalize(baseField.name()));
+            if (resolved != null && hasBetterComment(resolved, baseField)) {
                 merged.add(resolved);
             } else {
-                merged.add(lineageField);
+                merged.add(baseField);
             }
         }
         return merged;
+    }
+
+    /**
+     * 通过 Kettle API（StepFieldPreviewService）获取上游节点真实输出字段名。
+     *
+     * Kettle API 调用 StepMeta.getFields() 拿到节点输出的权威字段名（含重命名后的名字），
+     * 替代 UpstreamFieldResolver 的字段名推导（避免逆向工程 Kettle 语义）。
+     *
+     * 降级条件：session 无 shellId、request 无 canvasSnapshot、Shell 不存在、
+     *          Kettle 生成失败、preview 返回错误 → 返回空列表（由调用方降级到 lineageState）
+     */
+    private List<EnrichedField> resolveSourceFieldsViaKettleApi(AiToolContext context,
+                                                                List<String> upstreamNodeIds) {
+        if (shellService == null || stepFieldPreviewService == null) {
+            return List.of();
+        }
+        if (context.session() == null || context.session().getShellId() == null) {
+            return List.of();
+        }
+        if (context.request() == null || context.request().getCanvasSnapshot() == null
+                || context.request().getCanvasSnapshot().isBlank()) {
+            return List.of();
+        }
+        if (upstreamNodeIds == null || upstreamNodeIds.isEmpty()) {
+            return List.of();
+        }
+        Shell shell = shellService.activeById(context.session().getShellId());
+        if (shell == null) {
+            return List.of();
+        }
+        shell.setContent(toCompressedContent(context.request().getCanvasSnapshot()));
+        Map<String, StepFields> preview;
+        try {
+            preview = stepFieldPreviewService.preview(shell);
+        } catch (RuntimeException error) {
+            log.warn("Kettle API 字段预览失败，降级到 lineageState shellId={}",
+                    context.session().getShellId(), error);
+            return List.of();
+        }
+        List<EnrichedField> result = new ArrayList<>();
+        for (String nodeId : upstreamNodeIds) {
+            StepFields fields = preview.get(nodeId);
+            if (fields == null) {
+                continue;
+            }
+            if (fields.error() != null && !fields.error().isBlank()) {
+                log.debug("节点 {} 字段预览有错误: {}", nodeId, fields.error());
+                continue;
+            }
+            if (fields.outputFields() == null) {
+                continue;
+            }
+            for (String fieldName : fields.outputFields()) {
+                if (fieldName != null && !fieldName.isBlank()) {
+                    result.add(EnrichedField.unknown(fieldName, fieldName, ""));
+                }
+            }
+        }
+        return result;
+    }
+
+    /**
+     * 将 canvasSnapshot 归一化为 KettleGeneratorService 所需的压缩格式。
+     * canvasSnapshot 可能是原始 mxGraph XML 或 Base64+GZIP 压缩串；
+     * KettleGeneratorService.getTransMeta 直接调 ZipUtils.unCompress，要求输入为压缩串。
+     */
+    private String toCompressedContent(String canvasSnapshot) {
+        if (canvasSnapshot == null || canvasSnapshot.isBlank()) {
+            return null;
+        }
+        String trimmed = canvasSnapshot.trim();
+        if (trimmed.contains("<mxGraphModel")) {
+            return ZipUtils.compress(trimmed);
+        }
+        return trimmed;
     }
 
     /**
