@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.nxin.framework.mapper.ai.AiChatMessageMapper">
+    <update id="interruptStreaming">
+        UPDATE ai_chat_message
+        SET status = 'interrupted',
+            content = CASE
+                WHEN #{content} IS NULL OR #{content} = '' THEN content
+                ELSE #{content}
+            END,
+            modify_time = CURRENT_TIMESTAMP,
+            version = version + 1
+        WHERE session_id = #{sessionId}
+          AND request_id = #{requestId}
+          AND role = 'assistant'
+          AND status = 'streaming'
+    </update>
+
+    <update id="interruptRoundStreaming">
+        UPDATE ai_chat_message
+        SET status = 'interrupted',
+            modify_time = CURRENT_TIMESTAMP,
+            version = version + 1
+        WHERE session_id = #{sessionId}
+          AND round_no = #{roundNo}
+          AND role = 'assistant'
+          AND status = 'streaming'
+    </update>
+
+    <update id="markApplied">
+        UPDATE ai_chat_message
+        SET status = 'applied',
+            modify_time = CURRENT_TIMESTAMP,
+            version = version + 1
+        WHERE id = #{messageId}
+          AND session_id = #{sessionId}
+          AND role = 'assistant'
+          AND status IN ('completed', 'applied')
+          AND (
+            extracted_xml IS NOT NULL
+            OR command_type IN ('canvas_xml', 'canvas_patch')
+          )
+    </update>
+</mapper>

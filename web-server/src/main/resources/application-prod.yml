@@ -1,0 +1,165 @@
+spring:
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.actuate.autoconfigure.metrics.mongo.MongoMetricsAutoConfiguration
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    url: jdbc:postgresql://pgvector-db:5432/nxin?currentSchema=public&stringtype=unspecified
+    username: nxin
+    password: 1qaz@WSX
+    type: com.alibaba.druid.pool.DruidDataSource
+    initialSize: 5
+    minIdle: 5
+    maxActive: 50
+    maxWait: 60000
+    timeBetweenEvictionRunsMillis: 60000
+    minEvictableIdleTimeMillis: 300000
+    validationQuery: SELECT version()
+    testWhileIdle: true
+    testOnBorrow: false
+    testOnReturn: false
+    poolPreparedStatements: false
+    filters: stat,slf4j
+    useGlobalDataSourceStat: true
+    connectionProperties: druid.stat.mergeSql=true;druid.stat.slowSqlMillis=500
+  jackson:
+    serialization:
+      FAIL_ON_EMPTY_BEANS: false
+      WRITE-DATES-AS-TIMESTAMPS: false
+  quartz:
+    auto-startup: true
+    job-store-type: jdbc
+    properties:
+      org:
+        quartz:
+          scheduler:
+            instanceName: ZONE-1
+            instanceId: AUTO
+            batchTriggerAcquisitionMaxCount: 5
+          jobStore:
+            class: org.springframework.scheduling.quartz.LocalDataSourceJobStore
+            driverDelegateClass: org.quartz.impl.jdbcjobstore.PostgreSQLDelegate
+            tablePrefix: qrtz_
+            isClustered: true
+            clusterCheckinInterval: 10000
+            useProperties: false
+            acquireTriggersWithinLock: true
+          threadPool:
+            class: org.quartz.simpl.SimpleThreadPool
+            threadCount: 10
+            threadPriority: 5
+            threadsInheritContextClassLoaderOfInitializingThread: true
+  mail:
+    host:
+    port:
+    username:
+    password:
+    default-encoding: UTF-8
+    properties:
+      mail:
+        smtp:
+          port: 465
+          ssl:
+            enable: true
+          starttls:
+            enable: true
+            required: true
+    from:
+    forgotSubject: 新恩数造找回密码
+  data:
+    redis:
+      # 根据实际情况配置redis
+      host: redis
+      port: 6379
+      database: 0
+      username:
+      password:
+      repositories:
+        enabled: false
+mybatis-plus:
+  mapper-locations: classpath:/mappers/**/*.xml
+  configuration:
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+sa-token:
+  token-name: Authorization
+  token-prefix: Bearer
+  timeout: 9000
+  active-timeout: -1
+  is-concurrent: true
+  is-share: true
+  is-read-header: true
+  is-read-cookie: false
+  is-read-body: false
+  is-write-header: false
+# etl脚本调试时生成的附件存放位置
+attachment:
+  dir: ${user.home}/.etl-designer/attachment/
+# etl脚本调试时脚本存放位置
+dev:
+  dir: ${user.home}/.etl-designer/dev/
+# etl脚本调试时拉取数据文件（excel，csv等）存放位置
+download:
+  dir: ${user.home}/.etl-designer/download/
+setting:
+  trans:
+    records-size: 50000
+    row-size: 50000
+    feedback: true
+    thread-manage-priority: true
+    engine: Normal
+etl:
+  dispatch:
+    queue-type: redis-stream
+    worker-heartbeat-stale-seconds: 90
+    redis:
+      stream-key: etl:run:dispatch
+      group: kettle-workers
+      retry-stream-key: etl:run:dispatch:retry
+      dead-letter-stream-key: etl:run:dispatch:dead
+    pending-compensation:
+      cron: 0/30 * * * * ?
+      stale-seconds: 30
+      limit: 100
+  worker-control:
+    redis:
+      stream-prefix: "etl:worker-control:"
+      group: kettle-worker-control
+  task-execution:
+    redis:
+      stream-key: etl:task-execution-events
+      group: web-server-task-execution
+      consumer-id:
+    consumer:
+      fixed-delay-ms: 1000
+      limit: 20
+  log:
+    storage: postgresql
+    elasticsearch:
+      uris: http://elastic-search:9200
+      index: log_history
+      type: _doc
+    batch-size: 100
+    write-limit: 10000
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
+# 新建用户初始密码
+init:
+  password: 123456
+# web与worker集群通讯的消息控制方式（推送指令等）
+message:
+  sender: redis
+logging:
+  level:
+    root: INFO
+    com.nxin: INFO
+    org.springframework: WARN
+    org.springframework.web: WARN
+    org.springframework.security: WARN
+    cn.dev33.satoken: WARN
+    com.baomidou: WARN
+    org.apache: WARN
+    com.alibaba.druid: WARN

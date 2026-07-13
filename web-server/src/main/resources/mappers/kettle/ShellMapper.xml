@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.nxin.framework.mapper.kettle.ShellMapper">
+    <select id="selectRecentProjectIds" resultType="java.lang.Long">
+        SELECT s.project_id
+        FROM kettle_shell s
+        INNER JOIN basic_project p ON p.id = s.project_id AND p.status = '1'
+        WHERE s.status = '1'
+          AND s.category IN ('1', '2')
+          AND (
+            s.creator = (SELECT email FROM auth_user WHERE id = #{userId})
+            OR s.modifier = (SELECT email FROM auth_user WHERE id = #{userId})
+          )
+        GROUP BY s.project_id
+        ORDER BY MAX(COALESCE(s.modify_time, s.create_time)) DESC
+    </select>
+</mapper>

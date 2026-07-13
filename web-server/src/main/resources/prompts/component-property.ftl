@@ -1,0 +1,1 @@
+  - ${prop.fieldName!} (${prop.displayName!}): ${prop.fieldType!}<#if prop.description?has_content> — ${prop.description}</#if>

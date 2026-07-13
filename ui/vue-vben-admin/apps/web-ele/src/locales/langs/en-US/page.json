@@ -1,0 +1,51 @@
+{
+  "auth": {
+    "login": "Login",
+    "register": "Register",
+    "codeLogin": "Code Login",
+    "qrcodeLogin": "Qr Code Login",
+    "forgetPassword": "Forget Password"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "analytics": "Home",
+    "workspace": "Workspace"
+  },
+  "etlDesigner": {
+    "home": {
+      "title": "Home"
+    },
+    "basic": {
+      "title": "Basic Management",
+      "project": "Project Management",
+      "datasource": "Datasource Management",
+      "ftp": "FTP Management",
+      "metadata": "Metadata Management",
+      "dictionary": "Dictionary Management",
+      "promptTemplate": "Prompt Templates"
+    },
+    "auth": {
+      "title": "Authorization Management",
+      "application": "Permission Applications",
+      "privilege": "Permission Management",
+      "user": "User Management"
+    },
+    "etl": {
+      "title": "ETL Management",
+      "design": "Online Designer",
+      "deploy": "Script Deployment",
+      "lineage": "Data Lineage",
+      "trace": "Data Traceability"
+    },
+    "task": {
+      "title": "Task Management",
+      "batch": "Batch Tasks",
+      "streaming": "Streaming Tasks",
+      "instance": "Task Processes"
+    },
+    "system": {
+      "title": "System",
+      "configCenter": "Config Center"
+    }
+  }
+}

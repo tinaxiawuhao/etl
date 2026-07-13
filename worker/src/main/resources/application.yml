@@ -1,0 +1,10 @@
+server:
+  port: 8001
+spring:
+  application:
+    name: worker
+  profiles:
+    active: prod
+setting:
+  trans:
+    temp-dir: ${ETL_TEMP_DIR:${java.io.tmpdir}}

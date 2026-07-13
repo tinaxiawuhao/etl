@@ -1,0 +1,93 @@
+spring:
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    url: jdbc:postgresql://localhost:5432/nxin?currentSchema=public&stringtype=unspecified
+    username: nxin
+    password: 1qaz@WSX
+    type: com.alibaba.druid.pool.DruidDataSource
+    initialSize: 5
+    minIdle: 5
+    maxActive: 50
+    maxWait: 60000
+    timeBetweenEvictionRunsMillis: 60000
+    minEvictableIdleTimeMillis: 300000
+    validationQuery: SELECT version()
+    testWhileIdle: true
+    testOnBorrow: false
+    testOnReturn: false
+    poolPreparedStatements: false
+    filters: stat,slf4j
+    useGlobalDataSourceStat: true
+    connectionProperties: druid.stat.mergeSql=true;druid.stat.slowSqlMillis=500
+  jackson:
+    serialization:
+      FAIL_ON_EMPTY_BEANS: false
+  data:
+    redis:
+      host: 127.0.0.1
+      port: 6379
+      database: 0
+      username:
+      password:
+mybatis-plus:
+  mapper-locations: classpath:/mappers/**/*.xml
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+#  global-config:
+#    db-config:
+#      logic-delete-field: status
+#      logic-delete-value: 0
+#      logic-not-delete-value: 1
+attachment:
+  dir: ${user.home}/.etl-designer/attachment/
+production:
+  dir: ${user.home}/.etl-designer/production/
+log:
+  dir: ${user.home}/.etl-designer/log/
+download:
+  dir: ${user.home}/.etl-designer/download/
+setting:
+  trans:
+    records-size: 50000
+    row-size: 50000
+    feedback: true
+    thread-manage-priority: true
+    engine: Normal
+etl:
+  dispatch:
+    queue-type: redis-stream
+    redis:
+      stream-key: etl:run:dispatch
+      group: kettle-workers
+      retry-stream-key: etl:run:dispatch:retry
+      dead-letter-stream-key: etl:run:dispatch:dead
+  worker-control:
+    redis:
+      stream-prefix: "etl:worker-control:"
+      group: kettle-worker-control
+  task-execution:
+    redis:
+      stream-key: etl:task-execution-events
+  log:
+    storage: postgresql
+    elasticsearch:
+      uris: http://127.0.0.1:9200
+      index: log_history
+      type: _doc
+init:
+  password: 123456
+worker:
+  id:
+  max-concurrency: 1
+  heartbeat:
+    fixed-delay-ms: 30000
+  instance-heartbeat:
+    fixed-delay-ms: 30000
+  control-consumer:
+    fixed-delay-ms: 1000
+    limit: 20
+  dispatch-consumer:
+    fixed-delay-ms: 1000
+    pending-idle-ms: 60000
+message:
+  sender: redis

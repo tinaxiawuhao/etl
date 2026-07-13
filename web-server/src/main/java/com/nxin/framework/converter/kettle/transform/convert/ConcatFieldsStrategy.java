@@ -1,0 +1,138 @@
+package com.nxin.framework.converter.kettle.transform.convert;
+
+import org.springframework.stereotype.Component;
+import com.nxin.framework.converter.kettle.transform.UnsupportedKettleComponentException;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.mxgraph.model.mxCell;
+import com.mxgraph.model.mxGeometry;
+import com.nxin.framework.converter.kettle.transform.ResponseMeta;
+import com.nxin.framework.converter.kettle.transform.AbstractTransformConvertStrategy;
+import com.nxin.framework.enums.Constant;
+import org.w3c.dom.Element;
+import lombok.extern.slf4j.Slf4j;
+import org.pentaho.di.core.row.value.ValueMetaFactory;
+import org.pentaho.di.trans.TransMeta;
+import org.pentaho.di.trans.step.StepMeta;
+import org.pentaho.di.trans.steps.concatfields.ConcatFieldsMeta;
+import org.pentaho.di.trans.steps.textfileoutput.TextFileField;
+import org.springframework.util.ObjectUtils;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+@Slf4j
+@Component
+public class ConcatFieldsStrategy extends AbstractTransformConvertStrategy {
+
+    @Override
+    public String getCode() {
+        return "ConcatFieldsMeta";
+    }
+
+    @Override
+    public ResponseMeta parse(mxCell cell, TransMeta transMeta) throws JsonProcessingException {
+        if (cell.isVertex() && "ConcatFieldsMeta".equalsIgnoreCase(cell.getStyle())) {
+            Element value = (Element) cell.getValue();
+            ConcatFieldsMeta concatFieldsMeta = new ConcatFieldsMeta();
+            concatFieldsMeta.setDefault();
+            Map<String, Object> formAttributes = objectMapper.readValue(value.getAttribute("form"), new TypeReference<Map<String, Object>>() {
+            });
+            String stepName = (String) formAttributes.get("name");
+            String target = (String) formAttributes.get("target");
+            int length = getIntValue(formAttributes, "lengthValue");
+            String separator = (String) formAttributes.get("separator");
+            String enclosure = (String) formAttributes.get("enclosure");
+            List<TextFileField> textFileFields = new ArrayList<>(0);
+            List<Map<String, Object>> fieldMappingData = getListValue(formAttributes, "parameters");
+            for (Map<String, Object> fieldMapping : fieldMappingData) {
+                TextFileField textFileField = new TextFileField();
+                textFileField.setName((String) fieldMapping.get("source"));
+                textFileField.setType(ValueMetaFactory.getIdForValueMeta((String) fieldMapping.get("category")));
+                if (!ObjectUtils.isEmpty(fieldMapping.get("lengthValue"))) {
+                    textFileField.setLength(getIntValue(fieldMapping, "lengthValue"));
+                } else {
+                    textFileField.setLength(-1);
+                }
+                if (!ObjectUtils.isEmpty(fieldMapping.get("accuracy"))) {
+                    textFileField.setPrecision(getIntValue(fieldMapping, "accuracy"));
+                } else {
+                    textFileField.setPrecision(-1);
+                }
+                textFileField.setFormat((String) fieldMapping.get("formatValue"));
+                textFileField.setCurrencySymbol((String) fieldMapping.get("currency"));
+                textFileField.setDecimalSymbol((String) fieldMapping.get("decimal"));
+                textFileField.setGroupingSymbol((String) fieldMapping.get("groupBy"));
+                textFileField.setNullString((String) fieldMapping.get("emptyValue"));
+                int removeBlank = 0;
+                for (int i = 0; i < Constant.TRIM_TYPE_CODE.length; i++) {
+                    if (Constant.TRIM_TYPE_CODE[i].equals(fieldMapping.get("removeBlank"))) {
+                        removeBlank = i;
+                        break;
+                    }
+                }
+                textFileField.setTrimType(removeBlank);
+                textFileFields.add(textFileField);
+            }
+            concatFieldsMeta.setTargetFieldName(target);
+            concatFieldsMeta.setTargetFieldLength(length);
+            concatFieldsMeta.setSeparator(separator);
+            concatFieldsMeta.setEnclosure(enclosure);
+            concatFieldsMeta.setOutputFields(textFileFields.toArray(new TextFileField[0]));
+            int parallel = getIntValue(formAttributes, Constant.ETL_PARALLEL);
+            StepMeta stepMeta = new StepMeta(stepName, concatFieldsMeta);
+            if (formAttributes.containsKey("distribute")) {
+                boolean distribute = getBoolValue(formAttributes, "distribute");
+                stepMeta.setDistributes(distribute);
+            }
+            stepMeta.setCopies(parallel);
+            mxGeometry geometry = cell.getGeometry();
+            stepMeta.setLocation((int) geometry.getX(), (int) geometry.getY());
+            stepMeta.setDraw(true);
+            return new ResponseMeta(cell.getId(), stepMeta, null, null);
+        } else {
+            throw new UnsupportedKettleComponentException(cell.getStyle());
+        }
+    }
+
+//    @Override
+//    public void parse(Long branchId, StepMeta stepMeta, mxGraph graph) throws JsonProcessingException {
+//        if (stepMeta.getStepMetaInterface() instanceof TableInputMeta) {
+//            String name = stepMeta.getName();
+//            TableInputMeta tableInputMeta = (TableInputMeta) stepMeta.getStepMetaInterface();
+//            String databaseName = tableInputMeta.getDatabaseMeta().getName();
+//            Datasource datasource = datasourceService.one(branchId, databaseName);
+//            String sql = tableInputMeta.getSQL();
+//            boolean lazyConversionActive = tableInputMeta.isLazyConversionActive();
+//            boolean executeEachInputRow = tableInputMeta.isExecuteEachInputRow();
+//            boolean variableReplacementActive = tableInputMeta.isVariableReplacementActive();
+//            String rowLimit = tableInputMeta.getRowLimit();
+//            int x = stepMeta.getLocation().x;
+//            int y = stepMeta.getLocation().y;
+//            Document doc = mxDomUtils.createDocument();
+//            Element node = doc.createElement("data");
+//            Map<String, Object> formAttributes = new HashMap<>(0);
+//            formAttributes.put("datasource", datasource.getId());
+//            formAttributes.put("sql", sql);
+//            formAttributes.put("lazyConversionActive", lazyConversionActive);
+//            formAttributes.put("executeEachInputRow", executeEachInputRow);
+//            formAttributes.put("variableReplacementActive", variableReplacementActive);
+//            formAttributes.put("rowLimit", Integer.valueOf(rowLimit));
+//            node.setAttribute("title", "表输入");
+//            node.setAttribute("id", name);
+//            node.setAttribute("form", objectMapper.writeValueAsString(formAttributes));
+//            graph.insertVertex(graph.getDefaultParent(), null, node, x, y, 45, 45, "TableInputMeta");
+//        } else {
+//        }
+//    }
+//
+//    @Override
+//    public void parse(TransHopMeta transHopMeta, mxGraph graph) throws JsonProcessingException {
+//    }
+
+    @Override
+    public void callback(TransMeta transMeta, Map<String, String> idNameMapping) {
+
+    }
+}

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.nxin.framework.mapper.ai.AiChatSessionMapper">
+    <select id="selectHistory" resultType="com.nxin.framework.vo.ai.AiChatVos$History">
+        SELECT s.id AS session_id,
+               s.shell_id,
+               COALESCE(k.name, s.title) AS shell_name,
+               s.shell_category,
+               s.project_id,
+               p.name AS project_name,
+               s.last_active_time,
+               CASE
+                   WHEN k.id IS NULL OR k.status != '1' THEN 'deleted'
+                   ELSE 'available'
+               END AS access_status
+        FROM ai_chat_session s
+        LEFT JOIN kettle_shell k ON k.id = s.shell_id
+        LEFT JOIN basic_project p ON p.id = s.project_id
+        WHERE s.user_id = #{userId}
+          AND COALESCE(s.conversation_scope, 'shell') = 'shell'
+        ORDER BY s.last_active_time DESC
+    </select>
+</mapper>
