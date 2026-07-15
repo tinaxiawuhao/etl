@@ -69,6 +69,7 @@ public class AnalyticsOverviewVo implements Serializable {
 
     @Data
     public static class RiskyTaskVo implements Serializable {
+        private Long shellId;
         private Long shellPublishId;
         private String name;
         private long failureCount;

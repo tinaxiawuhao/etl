@@ -222,8 +222,8 @@ public class AnalyticsOverviewService {
     public static AnalyticsOverviewVo.WorkerResourceVo workerResource(List<WorkerInstance> workerInstances, LocalDateTime heartbeatAfter) {
         AnalyticsOverviewVo.WorkerResourceVo resource = new AnalyticsOverviewVo.WorkerResourceVo();
         List<WorkerInstance> safeWorkers = safe(workerInstances);
-        resource.setTotalWorkerCount(safeWorkers.size());
 
+        long currentWorkers = 0;
         long onlineWorkers = 0;
         long staleWorkers = 0;
         long maxSlots = 0;
@@ -233,13 +233,17 @@ public class AnalyticsOverviewService {
             if (worker == null) {
                 continue;
             }
+            boolean activeStatus = WorkerInstance.STATUS_ONLINE.equals(worker.getStatus())
+                    || WorkerInstance.STATUS_DRAINING.equals(worker.getStatus());
             boolean stale = isStale(worker, heartbeatAfter);
-            if (stale) {
+            if (activeStatus && stale) {
                 staleWorkers++;
             }
             boolean freshOnline = !stale && WorkerInstance.STATUS_ONLINE.equals(worker.getStatus());
-            boolean freshExecuting = !stale && (WorkerInstance.STATUS_ONLINE.equals(worker.getStatus())
-                    || WorkerInstance.STATUS_DRAINING.equals(worker.getStatus()));
+            boolean freshExecuting = !stale && activeStatus;
+            if (freshExecuting) {
+                currentWorkers++;
+            }
             int runningCount = safeInt(worker.getRunningCount());
             int maxConcurrency = safeInt(worker.getMaxConcurrency());
             if (freshOnline) {
@@ -251,6 +255,7 @@ public class AnalyticsOverviewService {
                 runningSlots += runningCount;
             }
         }
+        resource.setTotalWorkerCount(currentWorkers);
         resource.setOnlineWorkerCount(onlineWorkers);
         resource.setStaleWorkerCount(staleWorkers);
         resource.setMaxSlotCount(maxSlots);
@@ -283,6 +288,7 @@ public class AnalyticsOverviewService {
 
     private static AnalyticsOverviewVo.RiskyTaskVo riskyTask(AnalyticsStatisticsVo.RiskyTaskRow row) {
         AnalyticsOverviewVo.RiskyTaskVo vo = new AnalyticsOverviewVo.RiskyTaskVo();
+        vo.setShellId(row.getShellId());
         vo.setShellPublishId(row.getShellPublishId());
         vo.setName(row.getName() == null || row.getName().isBlank() ? "未命名任务" : row.getName());
         long total = defaultValue(row.getTotalCount());

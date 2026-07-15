@@ -6,10 +6,12 @@ import com.nxin.framework.entity.auth.Resource;
 import com.nxin.framework.entity.auth.User;
 import com.nxin.framework.enums.Constant;
 import com.nxin.framework.util.ApiResponses;
+import com.nxin.framework.service.auth.LoginLogService;
 import com.nxin.framework.service.auth.PasswordService;
 import com.nxin.framework.service.auth.ResourceService;
 import com.nxin.framework.service.auth.UserService;
 import com.nxin.framework.vo.auth.AuthVo;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -47,6 +49,8 @@ public class AuthenticationController {
     @Autowired
     private PasswordService passwordService;
     @Autowired
+    private LoginLogService loginLogService;
+    @Autowired
     private JavaMailSender javaMailSender;
     @Autowired
     private StringRedisTemplate stringRedisTemplate;
@@ -56,13 +60,17 @@ public class AuthenticationController {
     private String forgotSubject;
 
     @PostMapping(value = "/authenticate")
-    public ResponseEntity<AuthVo> authenticate(@RequestBody AuthDto authDto) {
+    public ResponseEntity<?> authenticate(@RequestBody AuthDto authDto, HttpServletRequest request) {
         log.info("username: {}", authDto.getUsername());
+        String ip = clientIp(request);
+        String userAgent = request.getHeader("User-Agent");
         User user = userService.one(authDto.getUsername());
         if (user == null || !passwordService.matches(authDto.getPassword(), user.getPassword())) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+            loginLogService.record(null, authDto.getUsername(), ip, userAgent, LoginLogService.STATUS_FAILURE, "用户名或密码错误");
+            return ApiResponses.badRequest(Constant.EXCEPTION_BAD_CREDENTIALS, "用户名或密码错误");
         }
         StpUtil.login(user.getEmail());
+        loginLogService.record(user.getId(), user.getEmail(), ip, userAgent, LoginLogService.STATUS_SUCCESS, null);
         return ResponseEntity.ok(AuthVo.builder()
                 .token(StpUtil.getTokenValue())
                 .username(user.getEmail())
@@ -71,8 +79,8 @@ public class AuthenticationController {
     }
 
     @PostMapping(value = "/auth/login")
-    public ResponseEntity<AuthVo> login(@RequestBody AuthDto authDto) {
-        return authenticate(authDto);
+    public ResponseEntity<?> login(@RequestBody AuthDto authDto, HttpServletRequest request) {
+        return authenticate(authDto, request);
     }
 
     @PostMapping(value = "/auth/logout")
@@ -200,6 +208,23 @@ public class AuthenticationController {
         return resourceService.findByUserId(user.getId()).stream()
                 .map(Resource::getCode)
                 .collect(Collectors.toList());
+    }
+
+    private String clientIp(HttpServletRequest request) {
+        String ip = request.getHeader("X-Forwarded-For");
+        if (StringUtils.hasText(ip) && !"unknown".equalsIgnoreCase(ip)) {
+            int comma = ip.indexOf(',');
+            return comma > 0 ? ip.substring(0, comma).trim() : ip.trim();
+        }
+        ip = request.getHeader("X-Real-IP");
+        if (StringUtils.hasText(ip) && !"unknown".equalsIgnoreCase(ip)) {
+            return ip.trim();
+        }
+        ip = request.getHeader("Proxy-Client-IP");
+        if (StringUtils.hasText(ip) && !"unknown".equalsIgnoreCase(ip)) {
+            return ip.trim();
+        }
+        return request.getRemoteAddr();
     }
 
     private String verificationKey(String email) {

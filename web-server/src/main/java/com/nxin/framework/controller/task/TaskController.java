@@ -314,6 +314,9 @@ public class TaskController {
     }
 
     private String missingLogMessage(EtlRun etlRun) {
+        if (StringUtils.hasLength(etlRun.getErrorMessage())) {
+            return etlRun.getErrorMessage();
+        }
         if (EtlRun.STATUS_RUNNING.equals(etlRun.getStatus())) {
             return "日志正在采集中";
         }

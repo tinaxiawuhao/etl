@@ -75,11 +75,20 @@ public class AnalyticsStatisticsVo {
     }
 
     public static class RiskyTaskRow implements Serializable {
+        private Long shellId;
         private Long shellPublishId;
         private String name;
         private Long totalCount;
         private Long failureCount;
         private Long totalDurationSeconds;
+
+        public Long getShellId() {
+            return shellId;
+        }
+
+        public void setShellId(Long shellId) {
+            this.shellId = shellId;
+        }
 
         public Long getShellPublishId() {
             return shellPublishId;

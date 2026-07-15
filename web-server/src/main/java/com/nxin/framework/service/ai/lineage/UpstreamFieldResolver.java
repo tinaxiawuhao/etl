@@ -71,8 +71,8 @@ public class UpstreamFieldResolver {
      * @return 富字段列表；解析失败或超限时返回部分结果
      */
     public List<EnrichedField> resolve(AiChatDtos.Chat request,
-                                       List<String> upstreamNodeIds,
-                                       Long fallbackDatasourceId) {
+                                         List<String> upstreamNodeIds,
+                                         Long fallbackDatasourceId) {
         if (upstreamNodeIds == null || upstreamNodeIds.isEmpty() || request == null) {
             return List.of();
         }
@@ -226,9 +226,9 @@ public class UpstreamFieldResolver {
     // ---------- 策略 3: 重命名型（解析 source→target 映射，递归追溯 source）----------
 
     private List<EnrichedField> resolveFromRename(String componentType,
-                                                  Map<String, Object> form,
-                                                  List<String> upstreamIds,
-                                                  ResolveContext ctx) {
+                                                    Map<String, Object> form,
+                                                    List<String> upstreamIds,
+                                                    ResolveContext ctx) {
         Map<String, String> targetToSource = collectRenameMapping(componentType, form);
         if (targetToSource.isEmpty()) {
             // 无重命名映射 → 当作 pass-through 处理

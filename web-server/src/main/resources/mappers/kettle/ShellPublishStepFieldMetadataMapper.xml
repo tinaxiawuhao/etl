@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.nxin.framework.mapper.kettle.ShellPublishStepFieldMetadataMapper">
+
+    <delete id="deleteByShellPublishId">
+        DELETE FROM kettle_shell_publish_step_field_metadata
+        WHERE shell_publish_id = #{shellPublishId}
+    </delete>
+
+    <select id="selectByShellPublishId" resultType="com.nxin.framework.entity.kettle.ShellPublishStepFieldMetadata">
+        SELECT id,
+               project_id,
+               shell_id,
+               shell_publish_id,
+               step_id,
+               step_name,
+               step_type,
+               field_direction,
+               field_name,
+               field_type,
+               field_length,
+               field_precision,
+               field_origin,
+               field_comment,
+               field_order,
+               record_kind,
+               error_message,
+               create_time
+        FROM kettle_shell_publish_step_field_metadata
+        WHERE shell_publish_id = #{shellPublishId}
+        ORDER BY shell_publish_id, step_id, field_direction, field_order, id
+    </select>
+
+    <select id="selectByShellPublishIds" resultType="com.nxin.framework.entity.kettle.ShellPublishStepFieldMetadata">
+        SELECT id,
+               project_id,
+               shell_id,
+               shell_publish_id,
+               step_id,
+               step_name,
+               step_type,
+               field_direction,
+               field_name,
+               field_type,
+               field_length,
+               field_precision,
+               field_origin,
+               field_comment,
+               field_order,
+               record_kind,
+               error_message,
+               create_time
+        FROM kettle_shell_publish_step_field_metadata
+        WHERE shell_publish_id IN
+        <foreach collection="shellPublishIds" item="shellPublishId" open="(" separator="," close=")">
+            #{shellPublishId}
+        </foreach>
+        ORDER BY shell_publish_id, step_id, field_direction, field_order, id
+    </select>
+</mapper>

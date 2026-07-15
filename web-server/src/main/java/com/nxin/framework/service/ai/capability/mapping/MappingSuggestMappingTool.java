@@ -342,7 +342,7 @@ public class MappingSuggestMappingTool implements AiCapabilityTool {
      *          Kettle 生成失败、preview 返回错误 → 返回空列表（由调用方降级到 lineageState）
      */
     private List<EnrichedField> resolveSourceFieldsViaKettleApi(AiToolContext context,
-                                                                List<String> upstreamNodeIds) {
+                                                                  List<String> upstreamNodeIds) {
         if (shellService == null || stepFieldPreviewService == null) {
             return List.of();
         }

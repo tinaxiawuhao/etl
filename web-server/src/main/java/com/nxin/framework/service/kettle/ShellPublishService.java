@@ -56,6 +56,8 @@ public class ShellPublishService extends ServiceImpl<ShellPublishMapper, ShellPu
     private WorkerControlQueue workerControlQueue;
     @Autowired
     private com.nxin.framework.mapper.kettle.ShellMapper shellMapper;
+    @Autowired
+    private ShellStepFieldMetadataService shellStepFieldMetadataService;
 
     public ShellPublish one(Long id) {
         return getBaseMapper().selectById(id);
@@ -205,6 +207,7 @@ public class ShellPublishService extends ServiceImpl<ShellPublishMapper, ShellPu
             shellPublish.setGraphXml(shell.getGraphXml());
             shellPublish.setKettleXml(shell.getKettleXml());
             getBaseMapper().insert(shellPublish);
+            shellStepFieldMetadataService.snapshotPublishMetadata(shellPublish);
         }
     }
 

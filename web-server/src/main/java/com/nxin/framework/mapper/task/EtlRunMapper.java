@@ -80,8 +80,9 @@ public interface EtlRunMapper extends BaseMapper<EtlRun> {
     @Select("""
             <script>
             select
-              er.shell_publish_id as shellPublishId,
-              coalesce(max(nullif(sp.name, '')), '未命名任务') as name,
+              coalesce(er.shell_id, sp.shell_id) as shellId,
+              max(er.shell_publish_id) as shellPublishId,
+              coalesce(max(nullif(s.name, '')), max(nullif(sp.name, '')), '未命名任务') as name,
               count(*) as totalCount,
               coalesce(sum(case when er.status in ('FAILED','TIMEOUT','CANCELLED','SHUTDOWN') then 1 else 0 end), 0) as failureCount,
               coalesce(sum(case
@@ -90,14 +91,15 @@ public interface EtlRunMapper extends BaseMapper<EtlRun> {
               end), 0)::bigint as totalDurationSeconds
             from etl_run er
             left join kettle_shell_publish sp on er.shell_publish_id = sp.id
+            left join kettle_shell s on coalesce(er.shell_id, sp.shell_id) = s.id
             where er.project_id in
             <foreach collection="projectIds" item="projectId" open="(" separator="," close=")">
               #{projectId}
             </foreach>
-              and er.shell_publish_id is not null
+              and coalesce(er.shell_id, sp.shell_id) is not null
               and er.start_time &gt;= #{startTime}
               and er.start_time &lt; #{endTime}
-            group by er.shell_publish_id
+            group by coalesce(er.shell_id, sp.shell_id)
             having coalesce(sum(case when er.status in ('FAILED','TIMEOUT','CANCELLED','SHUTDOWN') then 1 else 0 end), 0) &gt; 0
             order by failureCount desc
             limit #{limit}

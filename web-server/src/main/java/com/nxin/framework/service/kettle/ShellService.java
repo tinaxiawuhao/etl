@@ -37,6 +37,8 @@ public class ShellService extends ServiceImpl<ShellMapper, Shell> {
     private PermissionService permissionService;
     @Autowired
     private LineageAnalysisService lineageAnalysisService;
+    @Autowired
+    private ShellStepFieldMetadataService shellStepFieldMetadataService;
 
     public Shell one(Long id) {
         Shell shell = getBaseMapper().selectById(id);
@@ -68,11 +70,16 @@ public class ShellService extends ServiceImpl<ShellMapper, Shell> {
 
     @Transactional
     public boolean save(Shell shell) {
+        TransMeta transMeta = null;
+        Map<String, String> idNameMapping = null;
         if (StringUtils.hasLength(shell.getContent())) {
             shell.setStreaming(Constant.BATCH);
             if (Constant.TRANSFORM.equals(shell.getCategory())) {
                 Map<String, Object> transResult = kettleGeneratorService.getTransMeta(shell, false);
-                TransMeta transMeta = (TransMeta) transResult.get("transMeta");
+                transMeta = (TransMeta) transResult.get("transMeta");
+                @SuppressWarnings("unchecked")
+                Map<String, String> generatedIdNameMapping = (Map<String, String>) transResult.get("idNameMapping");
+                idNameMapping = generatedIdNameMapping;
                 StepMeta[] stepMetas = transMeta.getStepsArray();
                 for (StepMeta stepMeta : stepMetas) {
                     if (Constant.STREAMING_STEP.contains(stepMeta.getTypeId())) {
@@ -136,6 +143,10 @@ public class ShellService extends ServiceImpl<ShellMapper, Shell> {
             shell.setCreator(loginContext.currentUsername());
             shell.setVersion(1);
             upsert = getBaseMapper().insert(shell);
+        }
+        if (upsert > 0 && shell.getExecutable() != null && shell.getExecutable()
+                && Constant.TRANSFORM.equals(shell.getCategory())) {
+            shellStepFieldMetadataService.refreshShellMetadata(shell, transMeta, idNameMapping);
         }
         if (upsert > 0 && shell.getExecutable() != null && shell.getExecutable()
                 && (Constant.TRANSFORM.equals(shell.getCategory()) || Constant.JOB.equals(shell.getCategory()))) {

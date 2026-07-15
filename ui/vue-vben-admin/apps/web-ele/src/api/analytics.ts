@@ -42,6 +42,7 @@ export interface AnalyticsRiskyTask {
   averageDurationSeconds: number;
   failureCount: number;
   name: string;
+  shellId: number;
   shellPublishId: number;
 }
 
