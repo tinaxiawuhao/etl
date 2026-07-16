@@ -52,7 +52,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-@SaCheckPermission(value = {"ROOT", "BATCH", "STREAMING", "PROCESS", "LOG"}, mode = SaMode.OR)
+@SaCheckPermission(value = {"ROOT", "BATCH", "STREAMING", "PROCESS"}, mode = SaMode.OR)
 @RestController
 public class TaskController {
     @Autowired
@@ -75,77 +75,77 @@ public class TaskController {
     @PostMapping("/task/batches")
     public ResponseEntity<?> runningBatchTasks(@RequestBody CrudDto crudDto) {
         List<Long> projectIdList = permissionQueryService.readableProjectIds();
-        if (!projectIdList.isEmpty()) {
-            PageVo<TaskVo> taskVoPageVo;
-            List<CronTriggerRes> cronTriggerResList = scheduleService.findAllCronTrigger(projectIdList.stream().map(String::valueOf).collect(Collectors.toList()));
-                Map<Long, CronTriggerRes> shellMap = cronTriggerResList.stream()
-                        .filter(item -> item.getShellPublishId() != null)
-                        .collect(Collectors.toMap(CronTriggerRes::getShellPublishId, item -> item, (left, right) -> left));
-                if (shellMap.isEmpty()) {
-                    taskVoPageVo = new PageVo<>(0, Collections.EMPTY_LIST);
-                } else {
-                    IPage<ShellPublish> shellPublishIPage = shellPublishService.online(crudDto.getPayload(), Constant.BATCH, shellMap.keySet(), crudDto.getPageNo(), crudDto.getPageSize());
-                    Map<Long, EtlRun> latestRunMap = etlRunService.latestByShellPublishIds(shellMap.keySet()).stream()
-                            .collect(Collectors.toMap(EtlRun::getShellPublishId, item -> item, (left, right) -> left));
-                    List<TaskVo> taskVos = shellPublishIPage.getRecords().stream().map(shellPublish -> {
-                        CronTriggerRes cronTriggerRes = shellMap.get(shellPublish.getId());
-                        if (cronTriggerRes == null) {
-                            return null;
-                        }
-                        TaskVo taskVo = new TaskVo();
-                        taskVo.setName(shellPublish.getName());
-                        taskVo.setDescription(shellPublish.getDescription());
-                        taskVo.setCron(cronTriggerRes.getCron());
-                        taskVo.setNextFireTime(cronTriggerRes.getNextFireTime());
-                        taskVo.setPreviousFireTime(cronTriggerRes.getPreviousFireTime());
-                        taskVo.setStartTime(cronTriggerRes.getStartTime());
-                        taskVo.setState(cronTriggerRes.getState());
-                        taskVo.setMisfire(cronTriggerRes.getMisfire());
-                        taskVo.setId(shellPublish.getId());
-                        taskVo.setProjectId(shellPublish.getProjectId());
-                        taskVo.setShellId(shellPublish.getShellId());
-                        taskVo.setShellPublishId(shellPublish.getId());
-                        EtlRun latestRun = latestRunMap.get(shellPublish.getId());
-                        if (latestRun != null) {
-                            taskVo.setLastRunStatus(latestRun.getStatus());
-                            taskVo.setLastRunStartTime(toDate(latestRun.getStartTime()));
-                            taskVo.setLastRunEndTime(toDate(latestRun.getEndTime()));
-                            taskVo.setLastRunErrorMessage(latestRun.getErrorMessage());
-                        }
-                        taskVo.setDependencyShells(dependencyShellVos(shellPublish));
-                        return taskVo;
-                    }).filter(Objects::nonNull).collect(Collectors.toList());
-                    taskVoPageVo = new PageVo<>(shellPublishIPage.getTotal(), taskVos);
-                }
-            return ResponseEntity.ok(taskVoPageVo);
+        if (projectIdList.isEmpty()) {
+            return ResponseEntity.ok(new PageVo<>(0, Collections.emptyList()));
         }
-        return ApiResponses.notFound(Constant.EXCEPTION_NOT_FOUNT);
+        PageVo<TaskVo> taskVoPageVo;
+        List<CronTriggerRes> cronTriggerResList = scheduleService.findAllCronTrigger(projectIdList.stream().map(String::valueOf).collect(Collectors.toList()));
+            Map<Long, CronTriggerRes> shellMap = cronTriggerResList.stream()
+                    .filter(item -> item.getShellPublishId() != null)
+                    .collect(Collectors.toMap(CronTriggerRes::getShellPublishId, item -> item, (left, right) -> left));
+            if (shellMap.isEmpty()) {
+                taskVoPageVo = new PageVo<>(0, Collections.emptyList());
+            } else {
+                IPage<ShellPublish> shellPublishIPage = shellPublishService.online(crudDto.getPayload(), Constant.BATCH, shellMap.keySet(), crudDto.getPageNo(), crudDto.getPageSize());
+                Map<Long, EtlRun> latestRunMap = etlRunService.latestByShellPublishIds(shellMap.keySet()).stream()
+                        .collect(Collectors.toMap(EtlRun::getShellPublishId, item -> item, (left, right) -> left));
+                List<TaskVo> taskVos = shellPublishIPage.getRecords().stream().map(shellPublish -> {
+                    CronTriggerRes cronTriggerRes = shellMap.get(shellPublish.getId());
+                    if (cronTriggerRes == null) {
+                        return null;
+                    }
+                    TaskVo taskVo = new TaskVo();
+                    taskVo.setName(shellPublish.getName());
+                    taskVo.setDescription(shellPublish.getDescription());
+                    taskVo.setCron(cronTriggerRes.getCron());
+                    taskVo.setNextFireTime(cronTriggerRes.getNextFireTime());
+                    taskVo.setPreviousFireTime(cronTriggerRes.getPreviousFireTime());
+                    taskVo.setStartTime(cronTriggerRes.getStartTime());
+                    taskVo.setState(cronTriggerRes.getState());
+                    taskVo.setMisfire(cronTriggerRes.getMisfire());
+                    taskVo.setId(shellPublish.getId());
+                    taskVo.setProjectId(shellPublish.getProjectId());
+                    taskVo.setShellId(shellPublish.getShellId());
+                    taskVo.setShellPublishId(shellPublish.getId());
+                    EtlRun latestRun = latestRunMap.get(shellPublish.getId());
+                    if (latestRun != null) {
+                        taskVo.setLastRunStatus(latestRun.getStatus());
+                        taskVo.setLastRunStartTime(toDate(latestRun.getStartTime()));
+                        taskVo.setLastRunEndTime(toDate(latestRun.getEndTime()));
+                        taskVo.setLastRunErrorMessage(latestRun.getErrorMessage());
+                    }
+                    taskVo.setDependencyShells(dependencyShellVos(shellPublish));
+                    return taskVo;
+                }).filter(Objects::nonNull).collect(Collectors.toList());
+                taskVoPageVo = new PageVo<>(shellPublishIPage.getTotal(), taskVos);
+            }
+        return ResponseEntity.ok(taskVoPageVo);
     }
 
     @PostMapping("/task/streaming")
     public ResponseEntity<?> runningStreamingTasks(@RequestBody CrudDto crudDto) {
         List<Long> projectIdList = permissionQueryService.readableProjectIds();
-        if (!projectIdList.isEmpty()) {
-            IPage<RunningProcess> runningProcessIPage = runningProcessService.page(projectIdList, Constant.STREAMING, crudDto.getPayload(), crudDto.getPageNo(), crudDto.getPageSize());
-            List<TaskVo> taskVos = runningProcessIPage.getRecords().stream().map(runningProcess -> {
-                TaskVo taskVo = new TaskVo();
-                taskVo.setName(runningProcess.getInstanceName());
-                taskVo.setStartTime(Date.from(runningProcess.getCreateTime().atZone(ZoneId.systemDefault()).toInstant()));
-                taskVo.setId(runningProcess.getShellPublishId());
-                taskVo.setProjectId(runningProcess.getProjectId());
-                taskVo.setShellId(runningProcess.getShellId());
-                taskVo.setShellPublishId(runningProcess.getShellPublishId());
-                taskVo.setRunningProcessId(runningProcess.getId());
-                taskVo.setInstanceId(runningProcess.getInstanceId());
-                taskVo.setState("RUNNING");
-                ShellPublish shellPublish = shellPublishService.activeById(runningProcess.getShellPublishId());
-                taskVo.setDependencyShells(dependencyShellVos(shellPublish));
-                return taskVo;
-            }).collect(Collectors.toList());
-            PageVo<TaskVo> taskVoPageVo = new PageVo<>(runningProcessIPage.getTotal(), taskVos);
-            return ResponseEntity.ok(taskVoPageVo);
+        if (projectIdList.isEmpty()) {
+            return ResponseEntity.ok(new PageVo<>(0, Collections.emptyList()));
         }
-        return ApiResponses.notFound(Constant.EXCEPTION_NOT_FOUNT);
+        IPage<RunningProcess> runningProcessIPage = runningProcessService.page(projectIdList, Constant.STREAMING, crudDto.getPayload(), crudDto.getPageNo(), crudDto.getPageSize());
+        List<TaskVo> taskVos = runningProcessIPage.getRecords().stream().map(runningProcess -> {
+            TaskVo taskVo = new TaskVo();
+            taskVo.setName(runningProcess.getInstanceName());
+            taskVo.setStartTime(Date.from(runningProcess.getCreateTime().atZone(ZoneId.systemDefault()).toInstant()));
+            taskVo.setId(runningProcess.getShellPublishId());
+            taskVo.setProjectId(runningProcess.getProjectId());
+            taskVo.setShellId(runningProcess.getShellId());
+            taskVo.setShellPublishId(runningProcess.getShellPublishId());
+            taskVo.setRunningProcessId(runningProcess.getId());
+            taskVo.setInstanceId(runningProcess.getInstanceId());
+            taskVo.setState("RUNNING");
+            ShellPublish shellPublish = shellPublishService.activeById(runningProcess.getShellPublishId());
+            taskVo.setDependencyShells(dependencyShellVos(shellPublish));
+            return taskVo;
+        }).collect(Collectors.toList());
+        PageVo<TaskVo> taskVoPageVo = new PageVo<>(runningProcessIPage.getTotal(), taskVos);
+        return ResponseEntity.ok(taskVoPageVo);
     }
 
     @RequireResourcePermission(category = Constant.RESOURCE_CATEGORY_PROJECT, code = "#shellPublishDto.id", privilege = ResourcePrivilege.WRITE, resolver = ShellPublishProjectPermissionResolver.class)

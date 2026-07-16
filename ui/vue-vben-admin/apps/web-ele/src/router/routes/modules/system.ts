@@ -24,7 +24,7 @@ const routes: RouteRecordRaw[] = [
       {
         component: dictionary,
         meta: {
-          authority: ['ROOT'],
+          authority: ['DICTIONARY', 'ROOT'],
           icon: 'lucide:book-marked',
           title: $t('page.etlDesigner.basic.dictionary'),
         },
@@ -34,7 +34,7 @@ const routes: RouteRecordRaw[] = [
       {
         component: promptTemplate,
         meta: {
-          authority: ['ROOT'],
+          authority: ['PROMPT_TEMPLATE', 'ROOT'],
           icon: 'lucide:file-text',
           title: $t('page.etlDesigner.basic.promptTemplate'),
         },
@@ -44,7 +44,7 @@ const routes: RouteRecordRaw[] = [
       {
         component: configCenter,
         meta: {
-          authority: ['ROOT'],
+          authority: ['CONFIG', 'ROOT'],
           icon: 'lucide:settings-2',
           title: $t('page.etlDesigner.system.configCenter'),
         },
@@ -54,7 +54,7 @@ const routes: RouteRecordRaw[] = [
       {
         component: user,
         meta: {
-          authority: ['ROOT'],
+          authority: ['USER', 'ROOT'],
           icon: 'lucide:user-round',
           title: $t('page.etlDesigner.auth.user'),
         },

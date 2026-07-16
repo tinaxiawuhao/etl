@@ -7,6 +7,7 @@ import com.nxin.framework.mapper.ai.AiPromptTemplateMapper;
 import com.nxin.framework.service.ai.PromptTemplateService;
 import com.nxin.framework.util.ApiResponses;
 import cn.dev33.satoken.annotation.SaCheckPermission;
+import cn.dev33.satoken.annotation.SaMode;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -19,7 +20,7 @@ import java.util.Map;
  */
 @RestController
 @RequestMapping
-@SaCheckPermission("ROOT")
+@SaCheckPermission(value = {"ROOT", "PROMPT_TEMPLATE"}, mode = SaMode.OR)
 public class AiPromptTemplateController {
 
     @Autowired

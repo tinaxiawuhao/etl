@@ -7,6 +7,8 @@ import com.nxin.framework.security.permission.ResourcePrivilege;
 import com.nxin.framework.security.permission.ShellProjectPermissionResolver;
 import com.nxin.framework.service.lineage.LineageAnalysisService;
 import com.nxin.framework.util.ApiResponses;
+import cn.dev33.satoken.annotation.SaCheckPermission;
+import cn.dev33.satoken.annotation.SaMode;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -16,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
+@SaCheckPermission(value = {"ROOT", "LINEAGE"}, mode = SaMode.OR)
 public class LineageController {
     @Autowired
     private LineageAnalysisService lineageAnalysisService;

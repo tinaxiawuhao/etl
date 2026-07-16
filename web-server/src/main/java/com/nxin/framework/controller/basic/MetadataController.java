@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.Map;
 
 @Slf4j
-@SaCheckPermission(value = {"ROOT", "DATASOURCE"}, mode = SaMode.OR)
+@SaCheckPermission(value = {"ROOT", "METADATA"}, mode = SaMode.OR)
 @RestController
 @RequestMapping
 public class MetadataController {

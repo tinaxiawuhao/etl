@@ -6,6 +6,7 @@ import com.nxin.framework.service.ai.EmbeddingClient;
 import com.nxin.framework.service.ai.SysConfigService;
 import com.nxin.framework.util.ApiResponses;
 import cn.dev33.satoken.annotation.SaCheckPermission;
+import cn.dev33.satoken.annotation.SaMode;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -30,7 +31,7 @@ public class SysConfigController {
 
     /** 查询配置列表 */
     @GetMapping
-    @SaCheckPermission("ROOT")
+    @SaCheckPermission(value = {"ROOT", "CONFIG"}, mode = SaMode.OR)
     public ResponseEntity<?> list() {
         List<SysConfig> configs = sysConfigService.listAll();
         return ApiResponses.ok(configs);
@@ -38,7 +39,7 @@ public class SysConfigController {
 
     /** 保存配置 */
     @PostMapping
-    @SaCheckPermission("ROOT")
+    @SaCheckPermission(value = {"ROOT", "CONFIG"}, mode = SaMode.OR)
     public ResponseEntity<?> save(@RequestBody SysConfig config) {
         sysConfigService.save(config);
         // 若保存的是 AI 配置，立即重建 AI 客户端
@@ -51,7 +52,7 @@ public class SysConfigController {
 
     /** 删除配置 */
     @DeleteMapping("/{id}")
-    @SaCheckPermission("ROOT")
+    @SaCheckPermission(value = {"ROOT", "CONFIG"}, mode = SaMode.OR)
     public ResponseEntity<?> delete(@PathVariable Long id) {
         sysConfigService.delete(id);
         return ApiResponses.ok(null);
@@ -59,7 +60,7 @@ public class SysConfigController {
 
     /** 手动清除配置缓存 */
     @PostMapping("/evict-cache")
-    @SaCheckPermission("ROOT")
+    @SaCheckPermission(value = {"ROOT", "CONFIG"}, mode = SaMode.OR)
     public ResponseEntity<?> evictCache() {
         sysConfigService.evictCache();
         aiModelClient.rebuildClient();

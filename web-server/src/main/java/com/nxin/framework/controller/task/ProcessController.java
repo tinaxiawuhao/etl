@@ -30,6 +30,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -54,13 +55,13 @@ public class ProcessController {
     @PostMapping("/process/running")
     public ResponseEntity<?> running(@RequestBody CrudDto crudDto) {
         List<Long> projectIdList = permissionQueryService.readableProjectIds();
-        if (!projectIdList.isEmpty()) {
-            IPage<RunningProcess> runningProcessIPage = runningProcessService.page(projectIdList, null, crudDto.getPayload(), crudDto.getPageNo(), crudDto.getPageSize());
-            List<RunningProcessVo> runningProcessVos = runningProcessConverter.convert(runningProcessIPage.getRecords());
-            PageVo<RunningProcessVo> pageVo = new PageVo<>(runningProcessIPage.getTotal(), runningProcessVos);
-            return ResponseEntity.ok(pageVo);
+        if (projectIdList.isEmpty()) {
+            return ResponseEntity.ok(new PageVo<>(0, Collections.emptyList()));
         }
-        return ApiResponses.notFound(Constant.EXCEPTION_NOT_FOUNT);
+        IPage<RunningProcess> runningProcessIPage = runningProcessService.page(projectIdList, null, crudDto.getPayload(), crudDto.getPageNo(), crudDto.getPageSize());
+        List<RunningProcessVo> runningProcessVos = runningProcessConverter.convert(runningProcessIPage.getRecords());
+        PageVo<RunningProcessVo> pageVo = new PageVo<>(runningProcessIPage.getTotal(), runningProcessVos);
+        return ResponseEntity.ok(pageVo);
     }
 
     @RequireResourcePermission(category = Constant.RESOURCE_CATEGORY_PROJECT, code = "#crudDto.id", privilege = ResourcePrivilege.WRITE, resolver = ProcessProjectPermissionResolver.class)

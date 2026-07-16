@@ -18,7 +18,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-@SaCheckPermission(value = {"ROOT", "SETTING"}, mode = SaMode.OR)
+@SaCheckPermission(value = {"ROOT", "USER"}, mode = SaMode.OR)
 @RestController
 @RequestMapping
 public class UserController {

@@ -4,7 +4,7 @@ spring:
   application:
     name: worker
   profiles:
-    active: prod
+    active: local
 setting:
   trans:
     temp-dir: ${ETL_TEMP_DIR:${java.io.tmpdir}}

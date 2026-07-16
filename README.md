@@ -214,8 +214,14 @@ NXIN 采用前后端分离与任务执行集群分层设计。
 创建业务数据库后，依次执行：
 
 ```bash
-mysql -uroot -p < init.sql
-mysql -uroot -p < quartz.sql
+# 1. 导入业务表 + 种子数据
+docker exec -i nxin-pg psql -U nxin -d nxin < init.sql
+
+# 2. 确认 vector 扩展已启用
+docker exec -it nxin-pg psql -U nxin -d nxin -c "CREATE EXTENSION IF NOT EXISTS vector;"
+
+# 3. 导入 Quartz 调度表
+docker exec -i nxin-pg psql -U nxin -d nxin < quartz.sql
 ```
 
 数据库名称、账号和密码需要与 `web-server/src/main/resources/application.yml`、`worker/src/main/resources/application.yml` 中的 `spring.datasource` 和 `etl.log.datasource` 保持一致。
@@ -250,6 +256,14 @@ java -jar worker/target/worker-*.jar
 - `worker`：`8001`
 
 ### 部署前端
+前端打包
+
+```text
+cd ui/vue-vben-admin
+pnpm install
+pnpm run build:ele
+pnpm run dev:ele
+```
 
 当前仓库已包含前端构建产物：
 

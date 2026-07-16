@@ -24,11 +24,10 @@ spring:
       FAIL_ON_EMPTY_BEANS: false
   data:
     redis:
-      host: 127.0.0.1
-      port: 6379
-      database: 0
-      username:
-      password:
+      database: ${REDIS_DATABASE:1}
+      host: ${REDIS_HOST:172.16.11.181}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:123456}
 mybatis-plus:
   mapper-locations: classpath:/mappers/**/*.xml
   configuration:

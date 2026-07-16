@@ -6,6 +6,8 @@ import com.nxin.framework.security.permission.LineageAssetProjectPermissionResol
 import com.nxin.framework.security.permission.LineageRunProjectPermissionResolver;
 import com.nxin.framework.security.permission.RequireResourcePermission;
 import com.nxin.framework.service.trace.LineageTraceService;
+import cn.dev33.satoken.annotation.SaCheckPermission;
+import cn.dev33.satoken.annotation.SaMode;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -16,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
+@SaCheckPermission(value = {"ROOT", "TRACE"}, mode = SaMode.OR)
 public class LineageTraceController {
     @Autowired
     private LineageTraceService lineageTraceService;

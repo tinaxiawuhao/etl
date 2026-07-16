@@ -18,6 +18,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import cn.dev33.satoken.annotation.SaCheckPermission;
+import cn.dev33.satoken.annotation.SaMode;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Collections;
@@ -35,7 +36,7 @@ public class DictionaryController {
     private static final BeanConverter<DictionaryVo, Dictionary> dictionaryConverter = new DictionaryConverter();
     private static final BeanConverter<DictionaryItemVo, DictionaryItem> dictionaryItemConverter = new DictionaryItemConverter();
 
-    @SaCheckPermission("ROOT")
+    @SaCheckPermission(value = {"ROOT", "DICTIONARY"}, mode = SaMode.OR)
     @GetMapping("/dictionary/{id}")
     public ResponseEntity<?> one(@PathVariable Long id) {
         Dictionary dictionary = dictionaryService.one(id);
@@ -58,14 +59,14 @@ public class DictionaryController {
         return ApiResponses.ok(Collections.emptyList());
     }
 
-    @SaCheckPermission("ROOT")
+    @SaCheckPermission(value = {"ROOT", "DICTIONARY"}, mode = SaMode.OR)
     @PostMapping("/dictionaries")
     public ResponseEntity<?> page(@RequestBody DictionaryDto dictionaryDto) {
         IPage<Dictionary> dictionaryIPage = dictionaryService.search(dictionaryDto.getPayload(), dictionaryDto.getPageNo(), dictionaryDto.getPageSize());
         return ApiResponses.ok(new PageVo<>(dictionaryIPage.getTotal(), dictionaryConverter.convert(dictionaryIPage.getRecords())));
     }
 
-    @SaCheckPermission("ROOT")
+    @SaCheckPermission(value = {"ROOT", "DICTIONARY"}, mode = SaMode.OR)
     @PostMapping("/dictionary")
     public ResponseEntity<?> save(@RequestBody DictionaryDto dictionaryDto) {
         Dictionary dictionary = new Dictionary();
@@ -79,7 +80,7 @@ public class DictionaryController {
         return ApiResponses.ok(dictionaryConverter.convert(dictionary));
     }
 
-    @SaCheckPermission("ROOT")
+    @SaCheckPermission(value = {"ROOT", "DICTIONARY"}, mode = SaMode.OR)
     @DeleteMapping("/dictionary/{id}")
     public ResponseEntity<?> delete(@PathVariable Long id) {
         Dictionary persisted = dictionaryService.one(id);

@@ -16,7 +16,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
-@SaCheckPermission(value = {"ROOT", "BATCH", "STREAMING", "PROCESS", "LOG"}, mode = SaMode.OR)
+@SaCheckPermission(value = {"ROOT", "BATCH", "STREAMING", "PROCESS"}, mode = SaMode.OR)
 @RestController
 public class AnalyticsController {
     @Autowired

@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @Slf4j
-@SaCheckPermission(value = {"ROOT", "ATTACHMENT_STORAGE"}, mode = SaMode.OR)
+@SaCheckPermission(value = {"ROOT", "DESIGNER"}, mode = SaMode.OR)
 @RestController
 @RequestMapping
 public class AttachmentStorageController {

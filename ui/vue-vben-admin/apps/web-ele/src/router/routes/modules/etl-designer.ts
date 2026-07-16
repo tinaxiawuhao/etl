@@ -62,7 +62,7 @@ const routes: RouteRecordRaw[] = [
       {
         component: metadata,
         meta: {
-          authority: ['DATASOURCE', 'ROOT'],
+          authority: ['METADATA', 'ROOT'],
           icon: 'lucide:table-2',
           title: $t('page.etlDesigner.basic.metadata'),
         },
@@ -84,6 +84,7 @@ const routes: RouteRecordRaw[] = [
       {
         component: application,
         meta: {
+          authority: ['APPLY', 'ROOT'],
           icon: 'lucide:key-round',
           title: $t('page.etlDesigner.auth.application'),
         },
@@ -146,7 +147,7 @@ const routes: RouteRecordRaw[] = [
       {
         component: etlLineage,
         meta: {
-          authority: ['DESIGNER', 'ROOT'],
+          authority: ['LINEAGE', 'ROOT'],
           icon: 'lucide:network',
           title: $t('page.etlDesigner.etl.lineage'),
         },
@@ -156,7 +157,7 @@ const routes: RouteRecordRaw[] = [
       {
         component: etlTrace,
         meta: {
-          authority: ['DESIGNER', 'ROOT'],
+          authority: ['TRACE', 'ROOT'],
           icon: 'lucide:scan-search',
           title: $t('page.etlDesigner.etl.trace'),
         },
