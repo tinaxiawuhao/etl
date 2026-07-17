@@ -5,7 +5,6 @@
     <select id="selectLatestByShellId" resultType="com.nxin.framework.entity.kettle.ShellPublish">
         SELECT kettle_shell_publish.id,
         kettle_shell_publish.project_id,
-        kettle_shell_publish.business_id,
         kettle_shell_publish.create_time,
         kettle_shell_publish.creator,
         kettle_shell_publish.deploy_time,
@@ -31,7 +30,6 @@
     <select id="selectLatestByProdAndShellId" resultType="com.nxin.framework.entity.kettle.ShellPublish">
         SELECT kettle_shell_publish.id,
         kettle_shell_publish.project_id,
-        kettle_shell_publish.business_id,
         kettle_shell_publish.create_time,
         kettle_shell_publish.creator,
         kettle_shell_publish.deploy_time,

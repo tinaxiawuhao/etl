@@ -132,7 +132,7 @@ const chartInstances: echarts.ECharts[] = [];
 
 // ─── 底部面板收缩/拖拽 ──────────────────────────────────────────────────────────
 const panelVisible = ref(false);
-const panelHeight = ref(400);
+const panelHeight = ref(300);
 let isDragging = false;
 let dragStartY = 0;
 let dragStartHeight = 0;
@@ -1798,18 +1798,18 @@ onBeforeUnmount(() => {
 
     <!-- 主体区域：左侧面板 + 右侧画布 -->
     <div class="flex flex-1 overflow-hidden">
-      <!-- 左侧组件面板 -->
-      <div class="w-52 flex-shrink-0 border-r border-gray-200 bg-white">
+      <!-- 左侧组件面板：超出时滚动，不超出时正常 -->
+      <div class="w-52 flex-shrink-0 overflow-y-auto border-r border-gray-200 bg-white">
         <ComponentPanel :shell-category="shell.category" />
       </div>
 
       <!-- 右侧画布 + 日志 -->
       <div class="flex flex-1 flex-col overflow-hidden">
-        <!-- 画布区域 -->
-        <div class="relative flex-1 overflow-hidden">
+        <!-- 画布区域：min-h-0 确保 flex 子项可以收缩，避免撑开 -->
+        <div class="relative min-h-0 flex-1 overflow-hidden">
           <div
             ref="graphContainer"
-            class="h-full w-full bg-white"
+            class="etl-canvas-container h-full w-full bg-white"
             tabindex="-1"
           ></div>
           <!-- 缩略图导航 -->
@@ -2075,6 +2075,18 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+/* 强制 SVG 不设置最小尺寸，防止画布撑大布局隐藏底部日志 */
+.etl-canvas-container :deep(svg) {
+  min-width: 0 !important;
+  min-height: 0 !important;
+}
+
+/* 确保画布容器填满父级，不随内容伸展 */
+.etl-canvas-container {
+  overflow: hidden !important;
+}
+
+/* 底部 Tab 区域内部撑满 */
 .etl-bottom-tabs :deep(.el-tabs__content) {
   flex: 1;
   min-height: 0;
@@ -2088,5 +2100,10 @@ onBeforeUnmount(() => {
   min-height: 0;
   display: flex;
   flex-direction: column;
+}
+
+/* 左侧组件面板 content 撑满滚动容器高度 */
+:deep(.el-scrollbar__view) {
+  min-height: 100%;
 }
 </style>

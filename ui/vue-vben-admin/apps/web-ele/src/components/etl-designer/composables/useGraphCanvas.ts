@@ -381,6 +381,20 @@ export function useGraphCanvas(
       outline.value = new window.mxOutline(g, outlineRef.value);
     }
 
+    // ── 阻止 mxGraph 根据内容动态设置 SVG 的 min-width/min-height ──
+    // mxGraph 在每次 validate() 时会根据 graphBounds 设置 SVG 的 min-width/min-height，
+    // 导致画布随内容动态缩放。这里覆写 validate，在原方法执行后强制重置所有 SVG。
+    const view = g.getView();
+    const originalValidate = view.validate.bind(view);
+    (view as any).validate = function (...args: any[]) {
+      originalValidate(...args);
+      const svgs = container.querySelectorAll('svg');
+      for (const svg of svgs) {
+        (svg as HTMLElement).style.minWidth = '0px';
+        (svg as HTMLElement).style.minHeight = '0px';
+      }
+    };
+
     graph.value = g;
     undoManager.value = um;
     isReady.value = true;

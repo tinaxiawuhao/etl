@@ -43,8 +43,10 @@ aside.bg-sidebar-deep > div:first-child {
    3. 右侧主列：白色悬浮卡片（包含顶栏+内容区）
       margin-left: 32px = 16px(侧边栏左margin) + 16px(间隙)
       align-self: flex-start 使高度随内容收缩
+      使用 aside + div 相邻兄弟选择器，避免匹配 ETL 画布内部布局
    ============================================================ */
-div.flex.flex-1.flex-col.overflow-hidden {
+aside.bg-sidebar + div.flex.flex-1.flex-col.overflow-hidden,
+aside.bg-sidebar-deep + div.flex.flex-1.flex-col.overflow-hidden {
   margin-top: var(--nx-gap) !important;
   margin-right: var(--nx-gap) !important;
   margin-bottom: var(--nx-gap) !important;
@@ -56,6 +58,13 @@ div.flex.flex-1.flex-col.overflow-hidden {
   position: relative !important;
   align-self: flex-start !important;
   height: auto !important;
+  max-height: calc(100vh - 2 * var(--nx-gap)) !important;
+}
+
+/* ETL 画布页面：主列需要撑满高度而不是随内容收缩 */
+aside.bg-sidebar + div.flex.flex-1.flex-col.overflow-hidden:has(.etl-canvas-container),
+aside.bg-sidebar-deep + div.flex.flex-1.flex-col.overflow-hidden:has(.etl-canvas-container) {
+  height: calc(100vh - 2 * var(--nx-gap)) !important;
   max-height: calc(100vh - 2 * var(--nx-gap)) !important;
 }
 
@@ -89,13 +98,25 @@ section.bg-background {
 
 /* ============================================================
    6. 内容区：底部圆角 + 可滚动 + 随内容收缩
+      使用 header + main 相邻兄弟选择器，避免影响 ETL 画布页面
    ============================================================ */
-main.bg-background-deep {
+header.bg-header + main.bg-background-deep {
   background: var(--nx-card-white) !important;
   padding: 24px !important;
   border-radius: 0 0 var(--nx-card-radius) var(--nx-card-radius) !important;
   overflow-y: auto !important;
   min-height: 0 !important;
+}
+
+/* 所有 main 元素：确保 flex 子项可收缩，不被内容撑开 */
+main.bg-background-deep {
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+
+/* 普通页面 main 需要可滚动，覆盖上面的 overflow:hidden */
+header.bg-header + main.bg-background-deep {
+  overflow-y: auto !important;
 }
 
 /* ============================================================

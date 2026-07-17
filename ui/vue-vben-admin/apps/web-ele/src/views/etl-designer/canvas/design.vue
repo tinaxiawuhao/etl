@@ -72,7 +72,7 @@ watch(
 </script>
 
 <template>
-  <div class="flex h-[calc(100vh-80px)] flex-col overflow-hidden">
+  <div class="h-full overflow-hidden">
     <!-- 画布区域 -->
     <EtlCanvas :key="shell.id" :initial-content="initialContent" :shell="shell" />
   </div>

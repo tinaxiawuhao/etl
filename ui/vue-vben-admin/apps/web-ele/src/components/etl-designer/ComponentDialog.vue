@@ -541,7 +541,7 @@ defineExpose({ open });
     append-to-body
     class="etl-component-dialog"
     destroy-on-close
-    :width="aiCollapsed ? '50%' : '82%'"
+    width="82%"
     @close="handleClose"
   >
     <div
@@ -606,7 +606,6 @@ defineExpose({ open });
   display: flex;
   max-height: 80vh;
   flex-direction: column;
-  transition: width 0.3s ease;
 }
 
 :deep(.etl-component-dialog .el-dialog__body) {
@@ -629,7 +628,6 @@ defineExpose({ open });
   max-height: calc(80vh - 136px);
   min-height: 0;
   overflow: hidden;
-  transition: grid-template-columns 0.3s ease;
 }
 
 .etl-component-dialog__body.is-ai-collapsed {

@@ -15,7 +15,7 @@ const routes: RouteRecordRaw[] = [
     component: BasicLayout,
     meta: {
       icon: 'lucide:settings',
-      order: 5,
+      order: 50,
       title: $t('page.etlDesigner.system.title'),
     },
     name: 'SystemManagement',

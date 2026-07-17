@@ -59,10 +59,10 @@ public class ShellService extends ServiceImpl<ShellMapper, Shell> {
         LambdaQueryWrapper<Shell> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(Shell::getStatus, Constant.ACTIVE);
         queryWrapper.eq(Shell::getProjectId, projectId);
-        if (parentId != null) {
+        if (parentId != null && parentId > 0) {
             queryWrapper.eq(Shell::getParentId, parentId);
         } else {
-            queryWrapper.isNull(Shell::getParentId);
+            queryWrapper.and(w -> w.isNull(Shell::getParentId).or().eq(Shell::getParentId, 0));
         }
         queryWrapper.orderByDesc(Shell::getCreateTime);
         return getBaseMapper().selectList(queryWrapper);

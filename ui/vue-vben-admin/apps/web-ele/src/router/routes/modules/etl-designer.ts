@@ -75,7 +75,7 @@ const routes: RouteRecordRaw[] = [
     component: BasicLayout,
     meta: {
       icon: 'lucide:shield-check',
-      order: 20,
+      order: 40,
       title: $t('page.etlDesigner.auth.title'),
     },
     name: 'AuthManagement',
@@ -107,7 +107,7 @@ const routes: RouteRecordRaw[] = [
     component: BasicLayout,
     meta: {
       icon: 'lucide:workflow',
-      order: 30,
+      order: 20,
       title: $t('page.etlDesigner.etl.title'),
     },
     name: 'EtlManagement',
@@ -170,7 +170,7 @@ const routes: RouteRecordRaw[] = [
     component: BasicLayout,
     meta: {
       icon: 'lucide:list-checks',
-      order: 40,
+      order: 30,
       title: $t('page.etlDesigner.task.title'),
     },
     name: 'TaskManagement',
