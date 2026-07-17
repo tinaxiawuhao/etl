@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <!-- Outer hexagon -->
+  <path d="M60 8L104 32V80L60 104L16 80V32L60 8Z" stroke="#1a6dff" stroke-width="3" fill="none"/>
+  <!-- Inner hexagon -->
+  <path d="M60 20L92 38V74L60 92L28 74V38L60 20Z" stroke="#1a6dff" stroke-width="2.5" fill="none" opacity="0.7"/>
+  <!-- Center circle / turbine -->
+  <circle cx="60" cy="56" r="18" stroke="#1a6dff" stroke-width="2" fill="none" opacity="0.9"/>
+  <circle cx="60" cy="56" r="8" stroke="#1a6dff" stroke-width="1.5" fill="rgba(26,109,255,0.15)"/>
+  <!-- Turbine blades -->
+  <line x1="60" y1="38" x2="60" y2="44" stroke="#1a6dff" stroke-width="1.5" opacity="0.8"/>
+  <line x1="60" y1="68" x2="60" y2="74" stroke="#1a6dff" stroke-width="1.5" opacity="0.8"/>
+  <line x1="44" y1="56" x2="50" y2="56" stroke="#1a6dff" stroke-width="1.5" opacity="0.8"/>
+  <line x1="70" y1="56" x2="76" y2="56" stroke="#1a6dff" stroke-width="1.5" opacity="0.8"/>
+  <line x1="48.7" y1="44.7" x2="53" y2="49" stroke="#1a6dff" stroke-width="1.5" opacity="0.8"/>
+  <line x1="67" y1="63" x2="71.3" y2="67.3" stroke="#1a6dff" stroke-width="1.5" opacity="0.8"/>
+  <line x1="71.3" y1="44.7" x2="67" y2="49" stroke="#1a6dff" stroke-width="1.5" opacity="0.8"/>
+  <line x1="53" y1="63" x2="48.7" y2="67.3" stroke="#1a6dff" stroke-width="1.5" opacity="0.8"/>
+  <!-- Center dot -->
+  <circle cx="60" cy="56" r="3" fill="#1a6dff"/>
+  <!-- Bottom extension lines -->
+  <line x1="38" y1="92" x2="22" y2="108" stroke="#1a6dff" stroke-width="2.5" opacity="0.5"/>
+  <line x1="82" y1="92" x2="98" y2="108" stroke="#1a6dff" stroke-width="2.5" opacity="0.5"/>
+</svg>

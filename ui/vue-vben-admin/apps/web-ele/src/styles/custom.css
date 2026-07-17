@@ -1,0 +1,190 @@
+:root {
+  --nx-bg-base: #eef3ff;
+  --nx-card-white: #ffffff;
+  --nx-shadow: rgba(31, 56, 100, 0.08);
+  --nx-gap: 16px;
+  --nx-card-radius: 20px;
+}
+
+/* ============================================================
+   1. 页面整体背景：青灰色
+   ============================================================ */
+body {
+  background: var(--nx-bg-base) !important;
+}
+
+#app,
+#app > div:first-child {
+  background: var(--nx-bg-base) !important;
+}
+
+/* ============================================================
+   2. 侧边栏：白色悬浮卡片
+      aside 是 position:fixed，margin 会偏移视觉位置
+   ============================================================ */
+aside.bg-sidebar,
+aside.bg-sidebar-deep {
+  background: var(--nx-card-white) !important;
+  border-right: none !important;
+  border-radius: var(--nx-card-radius) !important;
+  box-shadow: 0 4px 24px var(--nx-shadow) !important;
+  margin: var(--nx-gap) !important;
+  height: calc(100vh - 2 * var(--nx-gap)) !important;
+  max-height: calc(100vh - 2 * var(--nx-gap)) !important;
+  overflow: hidden !important;
+}
+
+aside.bg-sidebar > div:first-child,
+aside.bg-sidebar-deep > div:first-child {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05) !important;
+}
+
+/* ============================================================
+   3. 右侧主列：白色悬浮卡片（包含顶栏+内容区）
+      margin-left: 32px = 16px(侧边栏左margin) + 16px(间隙)
+      align-self: flex-start 使高度随内容收缩
+   ============================================================ */
+div.flex.flex-1.flex-col.overflow-hidden {
+  margin-top: var(--nx-gap) !important;
+  margin-right: var(--nx-gap) !important;
+  margin-bottom: var(--nx-gap) !important;
+  margin-left: calc(var(--nx-gap) * 2) !important;
+  background: var(--nx-card-white) !important;
+  border-radius: var(--nx-card-radius) !important;
+  box-shadow: 0 4px 24px var(--nx-shadow) !important;
+  overflow: hidden !important;
+  position: relative !important;
+  align-self: flex-start !important;
+  height: auto !important;
+  max-height: calc(100vh - 2 * var(--nx-gap)) !important;
+}
+
+/* ============================================================
+   4. 顶栏包装层：改为 absolute，相对于右侧主列定位
+      彻底摆脱对侧边栏宽度的依赖
+   ============================================================ */
+._scroll__fixed_ {
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: auto !important;
+  margin: 0 !important;
+}
+
+/* 顶栏：顶部圆角 + 底部分隔线 */
+header.bg-header {
+  background: var(--nx-card-white) !important;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05) !important;
+  border-radius: var(--nx-card-radius) var(--nx-card-radius) 0 0 !important;
+  box-shadow: none !important;
+}
+
+/* ============================================================
+   5. Tab 栏
+   ============================================================ */
+section.bg-background {
+  background: transparent !important;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05) !important;
+}
+
+/* ============================================================
+   6. 内容区：底部圆角 + 可滚动 + 随内容收缩
+   ============================================================ */
+main.bg-background-deep {
+  background: var(--nx-card-white) !important;
+  padding: 24px !important;
+  border-radius: 0 0 var(--nx-card-radius) var(--nx-card-radius) !important;
+  overflow-y: auto !important;
+  min-height: 0 !important;
+}
+
+/* ============================================================
+   7. 菜单：药丸圆角 + 深蓝激活态
+   ============================================================ */
+.vben-menu.is-light.is-rounded {
+  --menu-item-radius: 14px;
+  --menu-item-active-color: #ffffff;
+  --menu-item-active-background-color: #165dff;
+  --menu-item-hover-background-color: rgba(22, 93, 255, 0.08);
+  --menu-item-hover-color: #165dff;
+  --menu-item-margin-x: 10px;
+  --menu-item-margin-y: 3px;
+  --menu-item-height: 40px;
+  --menu-font-size: 14px;
+}
+
+.vben-menu.is-light .vben-menu-item.is-active,
+.vben-menu.is-light .vben-sub-menu-content.is-active {
+  font-weight: 500;
+}
+
+.vben-menu.is-light .vben-sub-menu.is-active > .vben-sub-menu-content {
+  color: #165dff !important;
+  background: transparent !important;
+}
+
+/* ============================================================
+   8. Element Plus 表格：白色背景 + 极浅灰斑马纹
+   ============================================================ */
+.el-table--striped .el-table__body tr.el-table__row--striped td.el-table__cell {
+  background-color: #fafbfc !important;
+}
+
+.el-table th.el-table__cell {
+  background-color: #f5f7fa !important;
+  color: #606266 !important;
+  font-weight: 500 !important;
+  font-size: 13px !important;
+}
+
+.el-table--enable-row-hover .el-table__body tr:hover > td.el-table__cell {
+  background-color: #f0f5ff !important;
+}
+
+.el-table--border::after,
+.el-table--group::after,
+.el-table::before {
+  background-color: #ebeef5 !important;
+}
+
+.el-table--border,
+.el-table--group {
+  border-color: #ebeef5 !important;
+}
+
+.el-table td.el-table__cell,
+.el-table th.el-table__cell.is-leaf {
+  border-bottom-color: #ebeef5 !important;
+}
+
+.el-table .el-table__body tr {
+  background-color: #ffffff !important;
+}
+
+/* ============================================================
+   9. Element Plus 组件圆角
+   ============================================================ */
+.el-card {
+  --el-card-border-radius: 16px !important;
+  border-color: #e8eaf0 !important;
+}
+
+.el-form--inline {
+  background: #ffffff !important;
+  border-radius: 16px !important;
+  border: 1px solid #e8eaf0 !important;
+  padding: 18px 20px !important;
+  margin-bottom: 16px !important;
+}
+
+.el-button {
+  --el-button-border-radius: 10px;
+}
+
+.el-input__wrapper {
+  border-radius: 10px !important;
+}
+
+.el-pagination {
+  background: transparent !important;
+}

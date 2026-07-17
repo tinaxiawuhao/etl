@@ -609,7 +609,7 @@ describe('AI session manager', () => {
           {
             componentType: 'FilterRowsMeta',
             id: 'filter',
-            name: '过滤NXIN公司5月份数据',
+            name: '过滤弈擎智能公司5月份数据',
           },
         ],
         reason: '读取接口调用记录后过滤并汇总月报',
@@ -770,7 +770,7 @@ describe('AI session manager', () => {
         projectId: 3,
         shellCategory: 'transform',
         shellId: 10,
-        title: '过滤NXIN公司5月份数据',
+        title: '过滤弈擎智能公司5月份数据',
       }),
     };
     const manager = createAiSessionManager(api);
@@ -782,7 +782,7 @@ describe('AI session manager', () => {
           {
             componentType: 'FilterRowsMeta',
             id: 'filter',
-            name: '过滤NXIN公司5月份数据',
+            name: '过滤弈擎智能公司5月份数据',
           },
         ],
         reason: '读取接口调用记录后过滤并汇总月报',
@@ -791,13 +791,13 @@ describe('AI session manager', () => {
     });
     manager.latestGlobalPlanningContext.value = {
       ...manager.latestGlobalPlanningContext.value,
-      originalUserMessage: '请帮我把NXIN这家公司5月份的费用明细找出来',
+      originalUserMessage: '请帮我把弈擎智能这家公司5月份的费用明细找出来',
     };
     await manager.startNodeConversation({
       componentType: 'FilterRowsMeta',
-      form: { name: '过滤NXIN公司5月份数据' },
+      form: { name: '过滤弈擎智能公司5月份数据' },
       nodeId: 'filter',
-      title: '过滤NXIN公司5月份数据',
+      title: '过滤弈擎智能公司5月份数据',
     });
 
     await manager.sendMessage('正常就发送到选择费用相关字段', {
@@ -816,7 +816,7 @@ describe('AI session manager', () => {
             nodeId: 'filter',
           }),
           nodeScopedConversation: true,
-          originalUserMessage: '请帮我把NXIN这家公司5月份的费用明细找出来',
+          originalUserMessage: '请帮我把弈擎智能这家公司5月份的费用明细找出来',
         }),
         sessionId: 11,
         shellId: 10,

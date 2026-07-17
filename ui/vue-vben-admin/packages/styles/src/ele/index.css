@@ -38,3 +38,17 @@
     border: 1px solid var(--el-color-danger);
   }
 }
+
+aside[class*='bg-sidebar'] {
+  border-right: 1px solid hsl(210 30% 88%) !important;
+  box-shadow: 1px 0 4px hsl(210 30% 85% / 0.3);
+}
+
+aside[class*='bg-sidebar'] > div:first-child {
+  border-bottom: 1px solid hsl(210 30% 90% / 0.6);
+}
+
+header[class*='bg-header'] {
+  border-bottom: 1px solid hsl(210 30% 88%);
+  box-shadow: 0 1px 4px hsl(210 30% 85% / 0.2);
+}

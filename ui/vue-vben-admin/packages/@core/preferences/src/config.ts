@@ -20,7 +20,7 @@ const defaultPreferences: Preferences = {
     layout: 'sidebar-nav',
     locale: 'zh-CN',
     loginExpiredMode: 'page',
-    name: 'NXIN数据集成平台',
+    name: '弈擎智能数据平台',
     preferencesButtonPosition: 'auto',
     watermark: false,
   },
@@ -52,7 +52,7 @@ const defaultPreferences: Preferences = {
   },
   logo: {
     enable: true,
-    source: 'https://unpkg.com/@vbenjs/static-source@0.1.7/source/logo-v1.webp',
+    source: '/logo/shield-logo.svg',
   },
   navigation: {
     accordion: true,
@@ -91,13 +91,13 @@ const defaultPreferences: Preferences = {
   theme: {
     builtinType: 'default',
     colorDestructive: 'hsl(348 100% 61%)',
-    colorPrimary: 'hsl(212 100% 45%)',
+    colorPrimary: 'hsl(213 94% 68%)',
     colorSuccess: 'hsl(144 57% 58%)',
     colorWarning: 'hsl(42 84% 61%)',
     mode: 'light',
-    radius: '0.5',
-    semiDarkHeader: true,
-    semiDarkSidebar: true,
+    radius: '0.75',
+    semiDarkHeader: false,
+    semiDarkSidebar: false,
   },
   transition: {
     enable: true,
