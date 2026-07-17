@@ -192,10 +192,10 @@ FTP/SFTP 资源可用于文件输入输出、批量数据交换、脚本附件�
 
 ### 环境准备
 
-- JDK 8
+- JDK 17
 - Maven 3+
 - MySQL 8.x
-- Redis
+- Redis 7.4
 - Node.js / pnpm（如需重新构建前端）
 - 可选：SFTP 服务，用于脚本、附件或依赖文件流转
 
@@ -309,12 +309,6 @@ window._VBEN_ADMIN_PRO_APP_CONF_ = {
 ├── init.sql        # 业务库初始化脚本
 └── quartz.sql      # Quartz 调度表初始化脚本
 ```
-
-## 联系作者
-
-如果你希望了解产品合作、部署实施或二次开发相关信息，可以扫码联系。
-
-<img src="pic/身份二维码.jpg" alt="联系作者二维码" width="220">
 
 ## 许可证
 
