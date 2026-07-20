@@ -1,7 +1,41 @@
-node_modules
+# Git
 .git
 .gitignore
+
+# IDE
+.idea
+.vscode
+*.iml
+
+# Build outputs
+**/target
+**/dist
+**/node_modules
+**/.turbo
+
+# Docker
+docker-compose*.yml
+.dockerignore
+
+# Docs & images
 *.md
-dist
-.turbo
-dist.zip
+pic/
+outputs/
+*.png
+*.jpg
+
+# Logs
+**/*.log
+logs/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Backend (not needed in frontend build)
+web-server/
+worker/
+interface/
+kettle-export/
+init.sql
+quartz.sql

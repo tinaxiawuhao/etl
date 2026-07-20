@@ -1798,8 +1798,8 @@ onBeforeUnmount(() => {
 
     <!-- 主体区域：左侧面板 + 右侧画布 -->
     <div class="flex flex-1 overflow-hidden">
-      <!-- 左侧组件面板：超出时滚动，不超出时正常 -->
-      <div class="w-52 flex-shrink-0 overflow-y-auto border-r border-gray-200 bg-white">
+      <!-- 左侧组件面板：ComponentPanel 内部 ElScrollbar 处理滚动 -->
+      <div class="flex w-52 flex-shrink-0 flex-col border-r border-gray-200 bg-white">
         <ComponentPanel :shell-category="shell.category" />
       </div>
 

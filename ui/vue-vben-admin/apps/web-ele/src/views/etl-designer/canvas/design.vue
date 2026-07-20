@@ -72,7 +72,7 @@ watch(
 </script>
 
 <template>
-  <div class="h-full overflow-hidden">
+  <div class="absolute inset-0 overflow-hidden">
     <!-- 画布区域 -->
     <EtlCanvas :key="shell.id" :initial-content="initialContent" :shell="shell" />
   </div>
