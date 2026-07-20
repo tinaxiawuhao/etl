@@ -62,9 +62,9 @@ RUN chown app:app app.jar
 USER app
 
 # --- Port exposure ---
-#   web-server: 18000
+#   web-server: 8000 (mapped to 18000 on host)
 #   worker:     8001
-EXPOSE 18000 8001
+EXPOSE 8000 8001
 
 # --- Persistent volumes ---
 VOLUME ["/app/.etl-designer", "/app/.kettle"]

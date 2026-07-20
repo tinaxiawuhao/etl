@@ -28,7 +28,8 @@ services:
       - "5432:5432"
     volumes:
       - pg-data:/var/lib/postgresql/data
-      # 首次启动自动执行初始化脚本
+      # 首次启动自动执行初始化脚本（按文件名排序执行）
+      - ./docker/postgres/00-create-extension.sql:/docker-entrypoint-initdb.d/00-create-extension.sql:ro
       - ./init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
       - ./quartz.sql:/docker-entrypoint-initdb.d/02-quartz.sql:ro
     healthcheck:
@@ -127,7 +128,7 @@ services:
     environment:
       TZ: Asia/Shanghai
     ports:
-      - "8080:80"
+      - "8088:80"
     depends_on:
       - nxin-web-server
     networks:
