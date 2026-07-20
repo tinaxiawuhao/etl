@@ -1,0 +1,38 @@
+# Git
+.git
+.gitignore
+
+# IDE
+.idea
+.vscode
+*.iml
+
+# Build outputs
+**/target
+**/dist
+**/node_modules
+**/.turbo
+
+# Docker
+Dockerfile
+docker-compose*.yml
+.dockerignore
+
+# Docs & images
+*.md
+pic/
+outputs/
+*.png
+*.jpg
+*.jpeg
+
+# Logs
+**/*.log
+logs/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Frontend specific (not needed in backend build)
+ui/
