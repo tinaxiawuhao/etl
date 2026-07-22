@@ -16,6 +16,11 @@ const IMG = '/images/etl';
 const transformToolbar: ToolbarConfig['transform'] = {
   stepInput: [
     { icon: `${IMG}/TIP.svg`, name: '表输入', type: 'TableInputMeta' },
+    { icon: `${IMG}/REST.svg`, name: 'HTTP输入', type: 'HttpInputMeta' },
+    { icon: `${IMG}/TFI.svg`, name: '文本文件输入', type: 'TextFileInputMeta' },
+    { icon: `${IMG}/TFI.svg`, name: '固定宽度输入', type: 'FixedInputMeta' },
+    { icon: `${IMG}/XLI.svg`, name: 'XML 输入', type: 'XmlInputMeta' },
+    { icon: `${IMG}/MongoDB.svg`, name: 'MongoDB 输入', type: 'MongoDbInputMeta' },
     { icon: `${IMG}/GNR.svg`, name: '自定义常量数据', type: 'DataGridMeta' },
     { icon: `${IMG}/GEN.svg`, name: '生成记录', type: 'RowGeneratorMeta' },
     { icon: `${IMG}/JSI.svg`, name: 'JSON 输入', type: 'JsonInputMeta' },
@@ -30,6 +35,9 @@ const transformToolbar: ToolbarConfig['transform'] = {
   ],
   stepOutput: [
     { icon: `${IMG}/Delete.svg`, name: '表删除', type: 'DeleteMeta' },
+    { icon: `${IMG}/REST.svg`, name: 'HTTP输出', type: 'HttpOutputMeta' },
+    { icon: `${IMG}/JSO.svg`, name: 'XML 输出', type: 'XMLOutputMeta' },
+    { icon: `${IMG}/SQL.svg`, name: 'SQL 文件输出', type: 'SQLFileOutputMeta' },
     { icon: `${IMG}/INU.svg`, name: '插入/更新', type: 'InsertUpdateMeta' },
     { icon: `${IMG}/UPD.svg`, name: '表更新', type: 'UpdateMeta' },
     { icon: `${IMG}/TOP.svg`, name: '表输出', type: 'TableOutputMeta' },
@@ -90,6 +98,12 @@ const transformToolbar: ToolbarConfig['transform'] = {
       name: '合并字段',
       type: 'ConcatFieldsMeta',
     },
+    { icon: `${IMG}/CST.svg`, name: '数据校验器', type: 'ValidatorMeta' },
+    { icon: `${IMG}/CST.svg`, name: '空值替换', type: 'NullIfMeta' },
+    { icon: `${IMG}/CLC.svg`, name: '公式计算', type: 'FormulaMeta' },
+    { icon: `${IMG}/CST.svg`, name: '模糊匹配', type: 'FuzzyMatchMeta' },
+    { icon: `${IMG}/RST.svg`, name: '正则评估', type: 'RegexEvalMeta' },
+    { icon: `${IMG}/CST.svg`, name: '校验和', type: 'CheckSumMeta' },
   ],
   stepProcess: [
     { icon: `${IMG}/SWC.svg`, name: 'Switch/Case', type: 'SwitchCaseMeta' },

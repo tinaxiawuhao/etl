@@ -26,6 +26,11 @@ export type StepRegistry = Record<string, StepComponentLoader>;
 
 const transformInputSteps: StepRegistry = {
   TableInputMeta: () => import('./transform/input/TableInput.vue'),
+  HttpInputMeta: () => import('./transform/input/HttpInput.vue'),
+  TextFileInputMeta: () => import('./transform/input/TextFileInput.vue'),
+  FixedInputMeta: () => import('./transform/input/FixedInput.vue'),
+  MongoDbInputMeta: () => import('./transform/input/MongoDbInput.vue'),
+  XmlInputMeta: () => import('./transform/input/XmlInput.vue'),
   DataGridMeta: () => import('./transform/input/DataGrid.vue'),
   RowGeneratorMeta: () => import('./transform/input/RowGenerator.vue'),
   JsonInputMeta: () => import('./transform/input/JsonInput.vue'),
@@ -37,6 +42,9 @@ const transformInputSteps: StepRegistry = {
 
 const transformOutputSteps: StepRegistry = {
   DeleteMeta: () => import('./transform/output/TableDelete.vue'),
+  HttpOutputMeta: () => import('./transform/output/HttpOutput.vue'),
+  XMLOutputMeta: () => import('./transform/output/XmlOutput.vue'),
+  SQLFileOutputMeta: () => import('./transform/output/SqlFileOutput.vue'),
   InsertUpdateMeta: () => import('./transform/output/TableInsertUpdate.vue'),
   UpdateMeta: () => import('./transform/output/TableUpdate.vue'),
   TableOutputMeta: () => import('./transform/output/TableOutput.vue'),
@@ -66,6 +74,12 @@ const transformConvertSteps: StepRegistry = {
   CalculatorMeta: () => import('./transform/convert/Calculator.vue'),
   SetValueFieldMeta: () => import('./transform/convert/SetValueField.vue'),
   ConcatFieldsMeta: () => import('./transform/convert/ConcatFields.vue'),
+  ValidatorMeta: () => import('./transform/convert/Validator.vue'),
+  NullIfMeta: () => import('./transform/convert/NullIf.vue'),
+  FormulaMeta: () => import('./transform/convert/Formula.vue'),
+  FuzzyMatchMeta: () => import('./transform/convert/FuzzyMatch.vue'),
+  RegexEvalMeta: () => import('./transform/convert/RegexEval.vue'),
+  CheckSumMeta: () => import('./transform/convert/CheckSum.vue'),
 };
 
 const transformProcessSteps: StepRegistry = {

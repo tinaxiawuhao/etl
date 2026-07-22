@@ -22,6 +22,7 @@ const WITH_NEXT_STEPS = new Set([
   'ElasticSearchBulkMeta',
   'ExcelWriterStepMeta',
   'FilterRowsMeta',
+  'HttpInputMeta',
   'JmsConsumerMeta',
   'JsonOutputMeta',
   'KafkaConsumerInputMeta',
@@ -34,6 +35,12 @@ const WITH_NEXT_STEPS = new Set([
   'DeleteMeta',
   'InsertUpdateMeta',
   'UserDefinedJavaClassMeta',
+  'TextFileInputMeta',
+  'FixedInputMeta',
+  'MongoDbInputMeta',
+  'XmlInputMeta',
+  'XMLOutputMeta',
+  'SQLFileOutputMeta',
 ]);
 
 const WITH_SHELL_CONTEXT = new Set([
@@ -47,6 +54,7 @@ const WITH_SHELL_CONTEXT = new Set([
   'ExcelInputMeta',
   'ExcelWriterStepMeta',
   'ExecSQLMeta',
+  'HttpOutputMeta',
   'InsertUpdateMeta',
   'JmsConsumerMeta',
   'JobEntryJob',
@@ -60,6 +68,11 @@ const WITH_SHELL_CONTEXT = new Set([
   'TableOutputMeta',
   'TextFileOutputMeta',
   'UpdateMeta',
+  'TextFileInputMeta',
+  'FixedInputMeta',
+  'XmlInputMeta',
+  'XMLOutputMeta',
+  'SQLFileOutputMeta',
 ]);
 
 export function buildStepComponentProps(
