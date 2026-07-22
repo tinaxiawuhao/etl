@@ -170,7 +170,14 @@ public class ScheduleService {
     }
 
     private CronScheduleBuilder cronSchedule(TaskReq taskReq) {
-        CronScheduleBuilder cronScheduleBuilder = CronScheduleBuilder.cronSchedule(taskReq.getCron());
+        String cron = convertFullWidthCron(taskReq.getCron());
+        CronScheduleBuilder cronScheduleBuilder;
+        try {
+            cronScheduleBuilder = CronScheduleBuilder.cronSchedule(cron);
+        } catch (Exception e) {
+            log.error("无效的Cron表达式: {}", cron);
+            throw new IllegalArgumentException("无效的Cron表达式: " + cron + "，请使用标准Cron格式（如 0 */5 * * * ?）", e);
+        }
         if (taskReq.getMisfire() == null) {
             return cronScheduleBuilder.withMisfireHandlingInstructionDoNothing();
         }
@@ -189,5 +196,15 @@ public class ScheduleService {
 
     private String firstNonBlank(String value, String fallback) {
         return value == null || value.isBlank() ? fallback : value;
+    }
+
+    private String convertFullWidthCron(String cron) {
+        if (cron == null) return null;
+        return cron.replace('？', '?')
+                   .replace('，', ',')
+                   .replace('＊', '*')
+                   .replace('－', '-')
+                   .replace('／', '/')
+                   .replace('　', ' ');
     }
 }

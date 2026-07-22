@@ -64,6 +64,7 @@ import { formatDateTime } from '#/utils/date';
 import ComponentDialog from './ComponentDialog.vue';
 import ComponentPanel from './ComponentPanel.vue';
 import { useAiChat } from '#/components/ai-chat';
+import AiCanvasChatButton from '#/components/ai-chat/AiCanvasChatButton.vue';
 import { collectVertexBounds, resolveCellPosition } from './cellLayout';
 import {
   generateNodeName,
@@ -1793,6 +1794,10 @@ onBeforeUnmount(() => {
             </template>
           </ElDropdown>
         </ElButtonGroup>
+
+        <div class="mx-2 h-4 w-px bg-gray-300"></div>
+
+        <AiCanvasChatButton :shell-id="shell.id" />
       </div>
     </div>
 

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import { onMounted, ref, watch } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { onMounted, ref } from 'vue';
+import { useRouter } from 'vue-router';
 
 import { Bot } from '@vben/icons';
 
@@ -9,22 +9,12 @@ import { ElButton, ElPopover } from 'element-plus';
 import { fetchAiStatusApi } from '#/api/config';
 
 import AiChatPanel from './AiChatPanel.vue';
-import { useAiChat } from './useAiChat';
 
 defineOptions({ name: 'AiChatButton' });
 
-const route = useRoute();
 const router = useRouter();
 const isOpen = ref(false);
 const aiConfigured = ref(true);
-
-const {
-  activateShell,
-  activeShellId,
-  deactivateCanvas,
-  focusCurrentCanvasConversation,
-  isLoading,
-} = useAiChat();
 
 onMounted(async () => {
   try {
@@ -39,43 +29,6 @@ function goToConfigCenter() {
   isOpen.value = false;
   router.push({ name: 'SystemConfigCenter' });
 }
-
-function currentShellId() {
-  return Number(route.query.id) || 0;
-}
-
-function isCurrentCanvasRoute() {
-  return route.name === 'EtlCanvas' || route.path === '/etl-design/canvas';
-}
-
-async function syncCurrentCanvasConversation(options: { forceReload?: boolean } = {}) {
-  const shellId = currentShellId();
-  if (!isCurrentCanvasRoute() || !shellId) {
-    await deactivateCanvas();
-    return;
-  }
-  const forceReload =
-    options.forceReload && !(activeShellId.value === shellId && isLoading.value);
-  await activateShell(shellId, { forceReload });
-}
-
-watch(
-  () => [route.name, route.path, route.query.id] as const,
-  async () => {
-    await syncCurrentCanvasConversation();
-  },
-  { immediate: true },
-);
-
-watch(
-  isOpen,
-  async (open) => {
-    if (!open) return;
-    await syncCurrentCanvasConversation({ forceReload: true });
-    focusCurrentCanvasConversation();
-  },
-);
-
 </script>
 
 <template>

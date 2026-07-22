@@ -1,7 +1,7 @@
 import type { DatasourceOption, ShellContext } from '../types';
 
 import type { Ref } from 'vue';
-import { onMounted, ref } from 'vue';
+import { onMounted, ref, watch } from 'vue';
 
 import { requestClient } from '#/api/request';
 
@@ -32,8 +32,18 @@ export function useDatasource(shellContext: Ref<ShellContext | undefined>) {
     }
   }
 
+  let watcherStop: undefined | (() => void);
+
   onMounted(() => {
-    loadDatasources();
+    watcherStop = watch(
+      () => shellContext.value?.projectId,
+      (projectId) => {
+        if (projectId != null) {
+          loadDatasources();
+        }
+      },
+      { immediate: true },
+    );
   });
 
   return {

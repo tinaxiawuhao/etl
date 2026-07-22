@@ -95,7 +95,7 @@ public class KettleGeneratorService {
                     }
                     if (cell.isVertex()) {
                         transMeta.addStep(responseMeta.getStepMeta());
-                        if (responseMeta.getDatabaseMeta() != null && Arrays.stream(transMeta.getDatabaseNames()).noneMatch(databaseName -> databaseName.equals(responseMeta.getDatabaseMeta().getName()))) {
+                        if (responseMeta.getDatabaseMeta() != null && responseMeta.getDatabaseMeta().getName() != null && Arrays.stream(transMeta.getDatabaseNames()).noneMatch(databaseName -> databaseName != null && databaseName.equals(responseMeta.getDatabaseMeta().getName()))) {
                             transMeta.addDatabase(responseMeta.getDatabaseMeta());
                         }
                     } else {

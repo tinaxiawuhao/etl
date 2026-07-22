@@ -281,6 +281,49 @@ CREATE TABLE IF NOT EXISTS kettle_shell_publish (
     version INTEGER DEFAULT 0
 );
 
+-- kettle_shell_step_field_metadata
+CREATE TABLE IF NOT EXISTS kettle_shell_step_field_metadata (
+    id BIGSERIAL PRIMARY KEY,
+    project_id BIGINT,
+    shell_id BIGINT,
+    step_id VARCHAR(255),
+    step_name VARCHAR(255),
+    step_type VARCHAR(255),
+    field_direction VARCHAR(50),
+    field_name VARCHAR(255),
+    field_type VARCHAR(255),
+    field_length BIGINT,
+    field_precision BIGINT,
+    field_origin VARCHAR(255),
+    field_comment TEXT,
+    field_order INTEGER,
+    record_kind VARCHAR(50),
+    error_message TEXT,
+    create_time TIMESTAMP
+);
+
+-- kettle_shell_publish_step_field_metadata
+CREATE TABLE IF NOT EXISTS kettle_shell_publish_step_field_metadata (
+    id BIGSERIAL PRIMARY KEY,
+    project_id BIGINT,
+    shell_id BIGINT,
+    shell_publish_id BIGINT,
+    step_id VARCHAR(255),
+    step_name VARCHAR(255),
+    step_type VARCHAR(255),
+    field_direction VARCHAR(50),
+    field_name VARCHAR(255),
+    field_type VARCHAR(255),
+    field_length BIGINT,
+    field_precision BIGINT,
+    field_origin VARCHAR(255),
+    field_comment TEXT,
+    field_order INTEGER,
+    record_kind VARCHAR(50),
+    error_message TEXT,
+    create_time TIMESTAMP
+);
+
 -- kettle_running_process
 CREATE TABLE IF NOT EXISTS kettle_running_process (
     id BIGSERIAL PRIMARY KEY,
@@ -522,7 +565,7 @@ CREATE TABLE IF NOT EXISTS lineage_analysis_log (
     column_mapping_count INTEGER,
     started_at TIMESTAMP,
     finished_at TIMESTAMP,
-    create_time TIMESTAMP,
+    create_time TIMESTAMP,l
     creator VARCHAR(255),
     modifier VARCHAR(255),
     modify_time TIMESTAMP,
@@ -808,6 +851,8 @@ CREATE TABLE IF NOT EXISTS metadata_vector (
     embedding vector(1536),
     document TEXT,
     metadata JSONB,
+    create_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    modify_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id, collection)
 );
 
@@ -929,6 +974,31 @@ INSERT INTO basic_dictionary_item (id, dictionary_id, name, value, status, creat
 (9, 3, 'HTTP', 'HTTP', '1', now(), 'SYSTEM', now(), 'SYSTEM', 1),
 (10, 3, 'SOCKS5', 'SOCKS5', '1', now(), 'SYSTEM', now(), 'SYSTEM', 1)
 ON CONFLICT (id) DO NOTHING;
+
+-- ============================================================
+-- 种子数据 - AI 模型配置 (sys_config)
+-- 代码中通过 sysConfigService.get("ai.*") 读取，缺省时回退到 application.yml
+-- ============================================================
+
+INSERT INTO sys_config (config_key, config_value, name, description, status, creator, modifier, create_time, modify_time) VALUES
+-- LLM 对话模型 (AiModelClient 读取，被 14 个 AI Service 注入)
+('ai.model.base-url',      'https://api.deepseek.com', 'LLM API 基地址',     'OpenAI 兼容接口地址',               '1', 'SYSTEM', 'SYSTEM', now(), now()),
+('ai.model.api-key',       '',                         'LLM API 密钥',       '留空则使用 application.yml 中的配置', '1', 'SYSTEM', 'SYSTEM', now(), now()),
+('ai.model.model',         'deepseek-chat',            'LLM 模型名称',       '如 deepseek-chat、qwen-plus 等',     '1', 'SYSTEM', 'SYSTEM', now(), now()),
+('ai.model.max-tokens',    '4096',                     'LLM 最大输出 token',  '单次请求最大生成 token 数',           '1', 'SYSTEM', 'SYSTEM', now(), now()),
+('ai.model.temperature',   '0.7',                      'LLM 生成温度',        '0-2，越高越随机',                     '1', 'SYSTEM', 'SYSTEM', now(), now()),
+('ai.model.timeout',       '120',                      'LLM 请求超时(秒)',    'HTTP 请求超时时间',                   '1', 'SYSTEM', 'SYSTEM', now(), now()),
+('ai.model.max-tokens',    '4096',                     'LLM 最大输出 token',  '单次请求最大生成 token 数',           '1', 'SYSTEM', 'SYSTEM', now(), now()),
+('ai.model.temperature',   '0.7',                      'LLM 生成温度',        '0-2，越高越随机',                     '1', 'SYSTEM', 'SYSTEM', now(), now()),
+('ai.model.timeout',       '120',                      'LLM 请求超时(秒)',    'HTTP 请求超时时间',                   '1', 'SYSTEM', 'SYSTEM', now(), now()),
+-- 默认使用 Ollama 本地 bge-m3 模型 (1024 维)
+('ai.vector.embedding.base-url',  'http://localhost:11434/v1', '向量模型基地址',  'Ollama OpenAI 兼容端点',        '1', 'SYSTEM', 'SYSTEM', now(), now()),
+('ai.vector.embedding.api-key',   'ollama',                   '向量模型密钥',    'Ollama 不校验，填任意非空值',    '1', 'SYSTEM', 'SYSTEM', now(), now()),
+('ai.vector.embedding.model',     'bge-m3',                   '向量模型名称',    'Ollama bge-m3 (1024 维)',       '1', 'SYSTEM', 'SYSTEM', now(), now()),
+('ai.vector.embedding.timeout',   '60',                       '向量模型超时(秒)', 'Embedding 请求超时',            '1', 'SYSTEM', 'SYSTEM', now(), now()),
+('ai.vector.batch-size',          '1',  '向量批量大小',    '单次 embedding 请求的文档数',         '1', 'SYSTEM', 'SYSTEM', now(), now()),
+('ai.vector.table-recall-top-k',  '1',  '向量召回 TopK',   '表元数据向量召回数量',               '1', 'SYSTEM', 'SYSTEM', now(), now())
+ON CONFLICT (config_key) DO NOTHING;
 
 -- ============================================================
 -- 重置 PostgreSQL 序列

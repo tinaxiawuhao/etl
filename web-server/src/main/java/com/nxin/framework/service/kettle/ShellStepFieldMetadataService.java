@@ -18,6 +18,7 @@ import org.pentaho.di.core.xml.XMLHandler;
 import org.pentaho.di.trans.TransHopMeta;
 import org.pentaho.di.trans.TransMeta;
 import org.pentaho.di.trans.step.StepMeta;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 import org.w3c.dom.Document;
@@ -25,6 +26,7 @@ import org.w3c.dom.Document;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -33,6 +35,7 @@ import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 public class ShellStepFieldMetadataService {
 
@@ -118,14 +121,16 @@ public class ShellStepFieldMetadataService {
 
     private List<ShellStepFieldMetadata> extractPublishRows(Shell shell, String kettleXml) {
         if (!StringUtils.hasLength(kettleXml)) {
-            throw new IllegalStateException("发布转换缺少 Kettle XML，无法生成步骤元数据");
+            log.warn("发布缺少 Kettle XML, shellId={}", shell.getId());
+            return Collections.emptyList();
         }
         try {
             Document document = XMLHandler.loadXMLString(kettleXml);
             TransMeta transMeta = new TransMeta(document.getDocumentElement(), null);
             return extractShellRows(shell, transMeta, stepNameMapping(transMeta));
         } catch (Exception error) {
-            throw new IllegalStateException("发布转换步骤元数据生成失败", error);
+            log.error("发布转换步骤元数据生成失败, shellId={}, error={}", shell.getId(), error.getMessage());
+            return Collections.emptyList();
         }
     }
 

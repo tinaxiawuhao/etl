@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import { computed, ref, watch } from 'vue';
+import { useRoute } from 'vue-router';
 
 import { AuthenticationLoginExpiredModal } from '@vben/common-ui';
 import { useWatermark } from '@vben/hooks';
@@ -23,6 +24,8 @@ import LoginForm from '#/views/_core/authentication/login.vue';
 const userStore = useUserStore();
 const authStore = useAuthStore();
 const accessStore = useAccessStore();
+const route = useRoute();
+const isCanvasRoute = computed(() => route.name === 'EtlCanvas');
 const notificationStore = useNotificationStore();
 const { destroyWatermark, updateWatermark } = useWatermark();
 const notifications = computed(() => notificationStore.items);
@@ -169,7 +172,7 @@ watch(
 <template>
   <BasicLayout @clear-preferences-and-logout="handleLogout">
     <template #header-right-60>
-      <AiChatButton />
+      <AiChatButton v-if="!isCanvasRoute" />
     </template>
     <template #user-dropdown>
       <UserDropdown

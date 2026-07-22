@@ -83,9 +83,12 @@ public class DynamicQueryDataService {
         try {
             db.connect();
             String key;
-            if (Arrays.asList(db.getCatalogs()).contains(databaseInfo.schemaName)) {
+            boolean hasSchema = databaseInfo.schemaName != null && !databaseInfo.schemaName.isEmpty();
+            if (hasSchema && Arrays.asList(db.getCatalogs()).contains(databaseInfo.schemaName)) {
                 key = databaseInfo.schemaName;
-            } else if (Arrays.asList(db.getSchemas()).contains(databaseInfo.schemaName)) {
+            } else if (hasSchema && Arrays.asList(db.getSchemas()).contains(databaseInfo.schemaName)) {
+                key = databaseInfo.schemaName;
+            } else if (hasSchema) {
                 key = databaseInfo.schemaName;
             } else {
                 key = null;
@@ -98,7 +101,7 @@ public class DynamicQueryDataService {
                 List<String> tableKeys = new ArrayList<>(0);
                 if (tableMap.containsKey(key)) {
                     tableKeys.add(key);
-                } else {
+                } else if (key == null) {
                     tableKeys.addAll(tableMap.keySet());
                 }
                 Collections.sort(tableKeys);
@@ -120,7 +123,7 @@ public class DynamicQueryDataService {
                 List<String> viewKeys = new ArrayList<>(0);
                 if (viewMap.containsKey(key)) {
                     viewKeys.add(key);
-                } else {
+                } else if (key == null) {
                     viewKeys.addAll(viewMap.keySet());
                 }
                 Collections.sort(viewKeys);

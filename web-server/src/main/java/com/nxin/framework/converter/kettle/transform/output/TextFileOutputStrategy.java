@@ -27,6 +27,7 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 @Slf4j
 @Component
@@ -92,7 +93,7 @@ public class TextFileOutputStrategy extends AbstractTransformConvertStrategy {
 
             // 本地目录，路径：~/attachment/{projectId}/{脚本所在目录ID}/{脚本ID}
             Shell shell = JSON.parseObject(transMeta.getVariable(Constant.SHELL_INFO), Shell.class);
-            String exportDir = ConvertFactory.getVariable().get(Constant.VAR_ATTACHMENT_DIR).toString() + shell.getProjectId() + File.separator + shell.getParentId() + File.separator + shell.getId() + File.separator + stepName;
+            String exportDir = ConvertFactory.getVariable().get(Constant.VAR_ATTACHMENT_DIR).toString() + Objects.toString(shell.getProjectId(), "0") + File.separator + Objects.toString(shell.getParentId(), "0") + File.separator + shell.getId() + File.separator + stepName;
 
             LambdaQueryWrapper<AttachmentStorage> queryWrapper = new LambdaQueryWrapper<>();
             queryWrapper.eq(AttachmentStorage::getShellId, shell.getId());

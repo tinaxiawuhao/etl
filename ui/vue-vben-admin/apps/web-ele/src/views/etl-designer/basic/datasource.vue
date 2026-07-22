@@ -1,6 +1,8 @@
 <script lang="ts" setup>
 import type { Datasource, DictionaryItem, Project } from '#/api/basic';
 
+import type { FormInstance } from 'element-plus';
+
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
@@ -83,6 +85,12 @@ const form = reactive<Datasource & { parameterList: ParameterItem[] }>({
   usePool: false,
   username: '',
 });
+
+const formRef = ref<FormInstance>();
+
+const formRules = {
+  name: [{ required: true, message: '请输入数据源名称', trigger: 'blur' }],
+};
 
 const normalizedCategory = computed(() => (form.category || '').toLowerCase());
 const isOracle = computed(
@@ -211,6 +219,8 @@ function serializedParameters() {
 }
 
 async function save() {
+  const valid = await formRef.value?.validate().catch(() => false);
+  if (!valid) return;
   await saveDatasourceApi({
     ...form,
     parameter: serializedParameters(),
@@ -398,7 +408,7 @@ onMounted(async () => {
     <ElDialog v-model="dialogVisible" title="数据源信息" width="860px">
       <ElTabs v-model="activeTab">
         <ElTabPane label="基础配置" name="basic">
-          <ElForm :model="form" label-width="110px">
+          <ElForm ref="formRef" :model="form" :rules="formRules" label-width="110px">
             <div class="grid grid-cols-1 gap-x-4 md:grid-cols-2">
               <ElFormItem label="名称" required>
                 <ElInput v-model="form.name" />
