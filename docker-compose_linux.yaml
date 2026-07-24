@@ -1,0 +1,150 @@
+# ============================================================
+# Nxin Data Integration Platform - Docker Compose (Linux 部署版)
+# ============================================================
+# 与默认 compose 的区别：
+#   1. PostgreSQL 初始化脚本已打包进镜像（避免 Linux 宿主机文件缺失导致目录问题）
+#   2. Redis 主机端口改为 6380（避免与宿主机已有 Redis 冲突）
+#   3. 去掉了 pg-data 持久化卷（方便在测试环境一键重置）
+#
+# 首次启动：docker compose -f docker-compose_linux.yaml up -d --build
+# 停止：    docker compose -f docker-compose_linux.yaml down
+# 重置：    docker compose -f docker-compose_linux.yaml down -v
+# ============================================================
+
+services:
+  # ── PostgreSQL + pgvector ──────────────────────────────────
+  pgvector-db:
+    build:
+      context: .
+      dockerfile: docker/postgres/Dockerfile
+    container_name: nxin-pg
+    environment:
+      POSTGRES_USER: nxin
+      POSTGRES_PASSWORD: 1qaz@WSX
+      POSTGRES_DB: nxin
+      TZ: Asia/Shanghai
+    ports:
+      - "5432:5432"
+    volumes:
+      # 数据持久化（如需保留数据，取消下行注释）
+      # - pg-data:/var/lib/postgresql/data
+      # 初始化脚本已通过 Dockerfile COPY 打包进镜像，无需外部挂载
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nxin -d nxin"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 5
+    networks:
+      - nxin-net
+
+  # ── Redis ─────────────────────────────────────────────────
+  redis:
+    image: redis:7.4
+    container_name: nxin-redis
+    environment:
+      TZ: Asia/Shanghai
+    ports:
+      - "6380:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      - nxin-net
+
+  # ── Web Server (平台管理 + 在线设计) ──────────────────────
+  nxin-web-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        MODULE: web-server
+    container_name: nxin-web-server
+    environment:
+      TZ: Asia/Shanghai
+      SPRING_PROFILES_ACTIVE: prod
+    ports:
+      - "18000:8000"
+    volumes:
+      - web-etl:/app/.etl-designer
+      - web-kettle:/app/.kettle
+    depends_on:
+      pgvector-db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "pgrep -f 'java.*app.jar' > /dev/null || exit 1"]
+      interval: 30s
+      timeout: 10s
+      start_period: 120s
+      retries: 3
+    networks:
+      - nxin-net
+
+  # ── Worker (任务执行 + 调度) ──────────────────────────────
+  nxin-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        MODULE: worker
+    container_name: nxin-worker
+    environment:
+      TZ: Asia/Shanghai
+      SPRING_PROFILES_ACTIVE: prod
+    ports:
+      - "8001:8001"
+    volumes:
+      - worker-etl:/app/.etl-designer
+      - worker-kettle:/app/.kettle
+    depends_on:
+      pgvector-db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "pgrep -f 'java.*app.jar' > /dev/null || exit 1"]
+      interval: 30s
+      timeout: 10s
+      start_period: 120s
+      retries: 3
+    networks:
+      - nxin-net
+
+  # ── Frontend (Vue 3 + nginx) ──────────────────────────────
+  nxin-ui:
+    build:
+      context: ./ui/vue-vben-admin
+      dockerfile: Dockerfile.nxin
+    container_name: nxin-ui
+    environment:
+      TZ: Asia/Shanghai
+    ports:
+      - "8088:80"
+    depends_on:
+      - nxin-web-server
+    networks:
+      - nxin-net
+
+# ── Volumes ────────────────────────────────────────────────
+volumes:
+  redis-data:
+    driver: local
+  web-etl:
+    driver: local
+  web-kettle:
+    driver: local
+  worker-etl:
+    driver: local
+  worker-kettle:
+    driver: local
+
+# ── Network ────────────────────────────────────────────────
+networks:
+  nxin-net:
+    driver: bridge

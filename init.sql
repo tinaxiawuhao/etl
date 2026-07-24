@@ -565,7 +565,7 @@ CREATE TABLE IF NOT EXISTS lineage_analysis_log (
     column_mapping_count INTEGER,
     started_at TIMESTAMP,
     finished_at TIMESTAMP,
-    create_time TIMESTAMP,l
+    create_time TIMESTAMP,
     creator VARCHAR(255),
     modifier VARCHAR(255),
     modify_time TIMESTAMP,
