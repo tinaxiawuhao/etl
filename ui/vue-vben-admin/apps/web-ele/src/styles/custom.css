@@ -97,26 +97,16 @@ section.bg-background {
 }
 
 /* ============================================================
-   6. 内容区：底部圆角 + 可滚动 + 随内容收缩
-      使用 header + main 相邻兄弟选择器，避免影响 ETL 画布页面
+   6. 内容区：底部圆角 + 可滚动
+      main 是 contentRef 的 flex 子项，需要 flex:1 获得确定高度后才能滚动
    ============================================================ */
-header.bg-header + main.bg-background-deep {
+main.bg-background-deep {
   background: var(--nx-card-white) !important;
   padding: 24px !important;
   border-radius: 0 0 var(--nx-card-radius) var(--nx-card-radius) !important;
+  flex: 1 !important;
   overflow-y: auto !important;
   min-height: 0 !important;
-}
-
-/* 所有 main 元素：确保 flex 子项可收缩，不被内容撑开 */
-main.bg-background-deep {
-  min-height: 0 !important;
-  overflow: hidden !important;
-}
-
-/* 普通页面 main 需要可滚动，覆盖上面的 overflow:hidden */
-header.bg-header + main.bg-background-deep {
-  overflow-y: auto !important;
 }
 
 /* ============================================================

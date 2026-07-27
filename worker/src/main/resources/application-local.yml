@@ -1,7 +1,7 @@
 spring:
   datasource:
     driver-class-name: org.postgresql.Driver
-    url: jdbc:postgresql://localhost:5432/nxin?currentSchema=public&stringtype=unspecified
+    url: jdbc:postgresql://172.16.11.181:5432/nxin?currentSchema=public&stringtype=unspecified
     username: nxin
     password: 1qaz@WSX
     type: com.alibaba.druid.pool.DruidDataSource

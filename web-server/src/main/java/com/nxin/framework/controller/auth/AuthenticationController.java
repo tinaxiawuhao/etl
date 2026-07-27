@@ -50,7 +50,7 @@ public class AuthenticationController {
     private PasswordService passwordService;
     @Autowired
     private LoginLogService loginLogService;
-    @Autowired
+    @jakarta.annotation.Resource
     private JavaMailSender javaMailSender;
     @Autowired
     private StringRedisTemplate stringRedisTemplate;
