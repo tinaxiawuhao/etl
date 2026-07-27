@@ -27,7 +27,7 @@ services:
       - "5432:5432"
     volumes:
       # 数据持久化（如需保留数据，取消下行注释）
-      # - pg-data:/var/lib/postgresql/data
+      - pg-data:/var/lib/postgresql/data
       # 初始化脚本已通过 Dockerfile COPY 打包进镜像，无需外部挂载
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U nxin -d nxin"]
@@ -133,6 +133,8 @@ services:
 
 # ── Volumes ────────────────────────────────────────────────
 volumes:
+  pg-data:
+    driver: local
   redis-data:
     driver: local
   web-etl:

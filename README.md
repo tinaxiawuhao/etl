@@ -253,6 +253,7 @@ cd ui/vue-vben-admin
 pnpm install
 pnpm run build:ele
 pnpm run dev:ele
+docker compose -f docker-compose_linux.yaml up -d --build nxin-ui
 ```
 
 当前仓库已包含前端构建产物：
