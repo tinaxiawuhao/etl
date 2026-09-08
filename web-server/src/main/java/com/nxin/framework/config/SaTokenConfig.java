@@ -85,6 +85,7 @@ public class SaTokenConfig implements WebMvcConfigurer {
                         "/error",
                         "/socket/**",
                         "/authenticate",
+                        "/sso-relay",
                         "/auth/login",
                         "/auth/logout",
                         "/register",
