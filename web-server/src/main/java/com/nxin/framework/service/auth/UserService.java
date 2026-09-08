@@ -47,6 +47,14 @@ public class UserService extends ServiceImpl<UserMapper, User> {
         return getBaseMapper().selectOne(queryWrapper);
     }
 
+    /** 按 email 查用户（不限状态，含被锁/停用），用于 SSO 同步时判断是否已存在。 */
+    public User oneIncludeInactive(String email) {
+        LambdaQueryWrapper<User> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(User::getEmail, email);
+        queryWrapper.last("limit 1");
+        return getBaseMapper().selectOne(queryWrapper);
+    }
+
     public List<User> findByEmail(List<String> emailList) {
         LambdaQueryWrapper<User> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(User::getStatus, Constant.ACTIVE);
