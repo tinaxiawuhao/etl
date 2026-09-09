@@ -275,6 +275,12 @@ window._VBEN_ADMIN_PRO_APP_CONF_ = {
   VITE_GLOB_API_URL: 'https://api.nxin.online',
 };
 ```
+```text
+账户名/密码
+admin@nxin.online
+Nxin@mc123
+默认密码：123456
+```
 
 ## 典型使用流程
 
